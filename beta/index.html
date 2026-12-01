@@ -374,7 +374,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 .mn-ib:hover{border-color:var(--fg);border-top-color:var(--c)}
 .mn-ibh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mn-ibh b{font-family:var(--f-disp);font-size:16px}
 .mn-ibr{display:flex;justify-content:space-between;gap:8px;font-size:13px;border-top:1px solid var(--line);padding-top:4px}.mn-ibr>span:first-child{color:var(--muted)}
-.mn-det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.mn-det .panel{margin:0;display:grid;gap:10px;align-content:start}
+.mn-det{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.mn-det>.panel:nth-child(n+4){grid-column:1/-1}.mn-det .panel{margin:0;display:grid;gap:10px;align-content:start}
 .mn-det .mn-it{background:var(--bg)}
 .mn-notes{display:grid;gap:8px}.mn-nt{background:var(--bg);border-left:3px solid var(--info);border-radius:6px;padding:8px 10px}
 .mn-cat{margin-left:calc(var(--d)*22px);border-left:2px solid var(--line);padding-left:10px;margin-top:6px}.mn-cat[style*="--d:0"]{margin-left:0;border-left-color:var(--ink)}
@@ -436,7 +436,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.0.4';
+const VERSIONE='3.0.5';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -1170,7 +1170,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 }
 </script>
 <script>window.betaTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.betaMenu&&MNX.betaMenu()}}})();</script>
-<script src="manutenzione.js?v=3.0.2b4"></script>
+<script src="manutenzione.js?v=3.0.5b"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
