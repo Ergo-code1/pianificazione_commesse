@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.0.5 — 2026-12-01
+- Scheda impianto: tre colonne «Da fare», «Pianificate», «Fatte»; le procedure si spostano in base allo stato.
+
 ## 3.0.4 — 2026-11-26
 - Impianti → Configura: si può togliere da un singolo componente anche una procedura che arriva dal tipo (es. procedure alternative).
 
