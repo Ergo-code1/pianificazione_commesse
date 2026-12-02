@@ -436,7 +436,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.0.5';
+const VERSIONE='3.0.6';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -896,7 +896,7 @@ const inEnte=e=>curEnte()==='*'||(e||'')===curEnte();
 const cVis=c=>inEnte(c.ente);
 const evVis=e=>{const c=e.comm&&S.commesse.find(x=>x.id===e.comm);return c?cVis(c):inEnte(e.ente)};
 const visPers=()=>S.persone.filter(p=>inEnte(pEnte(p))||(S.user&&p===S.user.nome)||(curEnte()!=='*'&&(((S.pInfo||{})[p]||{}).alsoE||[]).includes(curEnte())));
-const persOpts=cur=>{const pm=(S.user&&S.user.perm)||{},full=isAdm_()||isResp()||pm.add||pm.ing;const l=full?[...visPers()]:[S.user.nome,...Object.keys(pm.addFor||{}).filter(x=>S.persone.includes(x))];if(cur&&!l.includes(cur))l.push(cur);return l};
+const persOpts=cur=>{const pm=(S.user&&S.user.perm)||{},full=isAdm_()||isResp()||pm.add||pm.ing;const af=Object.keys(pm.addFor||{}).filter(x=>S.persone.includes(x));const l=full?[...visPers()]:[S.user.nome];af.forEach(x=>{if(!l.includes(x))l.push(x)});if(cur&&!l.includes(cur))l.push(cur);return l};
 const newEnte=()=>curEnte()==='*'?'':curEnte();
 const enteSel=()=>{const noE=S.commesse.some(c=>!c.ente)||S.persone.some(p=>!pEnte(p));return`<label class="esel"><span>Ente</span><select id="admEnte" aria-label="Ente da visualizzare"><option value="*" ${curEnte()==='*'?'selected':''}>Tutti gli enti</option>${S.enti.map(e=>`<option ${curEnte()===e?'selected':''}>${esc(e)}</option>`).join('')}${noE?`<option value="" ${curEnte()===''?'selected':''}>Senza ente</option>`:''}</select></label>`};
 const enteCtl=p=>{const i=(S.pInfo||{})[p]||{};return`<div class="ectl"><select data-pe="${esc(p)}" aria-label="Ente di ${esc(p)}"><option value="">— nessun ente —</option>${S.enti.map(e=>`<option ${i.ente===e?'selected':''}>${esc(e)}</option>`).join('')}</select><label><input type="checkbox" data-pr="${esc(p)}" ${i.resp?'checked':''} ${i.ente?'':'disabled'}> Responsabile ente</label></div>`};

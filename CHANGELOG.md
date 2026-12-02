@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.0.6 — 2026-12-02
+- Corretto: chi può assegnare attività ad altre persone («Può aggiungere attività anche a») ora le trova nell'elenco Persona delle commesse, anche se di un altro reparto.
+
 ## 3.0.5 — 2026-12-01
 - Scheda impianto: tre colonne «Da fare», «Pianificate», «Fatte»; le procedure si spostano in base allo stato.
 
