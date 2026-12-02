@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.0.7 — 2026-12-02
+- Corretto: chi può solo aggiungere attività (senza permesso di modifica) ora può scegliere la persona, le date e il nome delle attività che ha aggiunto lui.
+
 ## 3.0.6 — 2026-12-02
 - Corretto: chi può assegnare attività ad altre persone («Può aggiungere attività anche a») ora le trova nell'elenco Persona delle commesse, anche se di un altro reparto.
 
