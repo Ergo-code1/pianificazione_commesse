@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.0.8 — 2026-12-02
+- Smartphone, commesse: etichette corrette (Inizio, Durata, Fine, Condizioni).
+
 ## 3.0.7 — 2026-12-02
 - Corretto: chi può solo aggiungere attività (senza permesso di modifica) ora può scegliere la persona, le date e il nome delle attività che ha aggiunto lui.
 

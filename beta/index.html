@@ -234,10 +234,10 @@ tr.csum td{background:var(--soft)}tr.csum input[data-f="nome"]{font-weight:700}t
  .ctab td,.otab td{display:block;border:0;padding:0!important;min-width:0}
  .ctab tr{grid-template-columns:1fr 1fr}
  .ctab td:nth-child(1){grid-column:1/-1}.ctab td:nth-child(1) input{font-weight:600}
- .ctab td:nth-child(2),.ctab td:nth-child(5){grid-column:1/-1}
- .ctab td:nth-child(6){align-self:center}.ctab td:nth-child(7){justify-self:end;align-self:center}
- .ctab td:nth-child(n+2):nth-child(-n+5)::before,.otab td:nth-child(n+4):nth-child(-n+6)::before{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
- .ctab td:nth-child(2)::before{content:"Persona"}.ctab td:nth-child(3)::before{content:"Inizio"}.ctab td:nth-child(4)::before{content:"Fine"}.ctab td:nth-child(5)::before{content:"Condizioni"}
+ .ctab td:nth-child(2){grid-column:1/-1}
+ .ctab td:nth-child(7){justify-self:end;align-self:center}
+ .ctab td:nth-child(n+2):nth-child(-n+6)::before,.otab td:nth-child(n+4):nth-child(-n+6)::before{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+ .ctab td:nth-child(2)::before{content:"Persona"}.ctab td:nth-child(3)::before{content:"Inizio"}.ctab td:nth-child(4)::before{content:"Durata (gg)"}.ctab td:nth-child(5)::before{content:"Fine"}.ctab td:nth-child(6)::before{content:"Condizioni"}
  .ctab td input,.ctab td select{width:100%;border-color:var(--line)!important;background:var(--surface)!important}
  .ctab tr.csum{background:var(--soft)}
  .otab tr{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -436,7 +436,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.0.7';
+const VERSIONE='3.0.8';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
