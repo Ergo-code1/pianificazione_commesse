@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.3 — 2026-12-02
+- Scheda impianto: anche le attività in più della stessa procedura (es. riaperte) si trascinano in «Fatte» (con data ed esecutore) o in «Da fare».
+- Finestra attività: il responsabile può indicare la data di esecuzione («eseguita il») prima di completarla.
+
 ## 3.1.2 — 2026-12-02
 - Corretto: un'attività riaperta quando la stessa procedura era già ripianificata spariva dalla scheda impianto. Ora compare in «Pianificate» (segnalata come altra attività della stessa procedura) e alla riapertura c'è un avviso.
 
