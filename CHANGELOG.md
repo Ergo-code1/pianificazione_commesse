@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 — 2026-12-02
+- Scheda impianto: le segnalazioni archiviate compaiono tra le «Fatte» (data di archiviazione).
+- Attività assegnate: sezione «Segnalazioni assegnate» con le segnalazioni aperte incaricate alla persona.
+
 ## 3.1.0 — 2026-12-02
 - Segnalazioni: il responsabile può indicare la persona incaricata di ogni segnalazione (gli altri la vedono, non la cambiano).
 - Scheda impianto: il responsabile trascina le procedure tra «Da fare», «Pianificate» e «Fatte». Verso Pianificate chiede la data; verso Fatte chiede data ed esecutore e la segna completata; da Pianificate a Da fare la toglie dal calendario; da Fatte a Pianificate la riapre con le spunte tolte; da Fatte a Da fare elimina l'intervento e ripristina la scadenza precedente.
