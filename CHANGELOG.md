@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.1.2 — 2026-12-02
+- Corretto: un'attività riaperta quando la stessa procedura era già ripianificata spariva dalla scheda impianto. Ora compare in «Pianificate» (segnalata come altra attività della stessa procedura) e alla riapertura c'è un avviso.
+
 ## 3.1.1 — 2026-12-02
 - Scheda impianto: le segnalazioni archiviate compaiono tra le «Fatte» (data di archiviazione).
 - Attività assegnate: sezione «Segnalazioni assegnate» con le segnalazioni aperte incaricate alla persona.
