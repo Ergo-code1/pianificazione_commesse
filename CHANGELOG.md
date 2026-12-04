@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.1.7 — 2026-12-04
+- Filtri Categoria (Impianti) e Impianto (Storico e altre liste): la casella apre un albero a cartelle, primi due livelli aperti. Layout invariato.
+
 ## 3.1.5 — 2026-12-04
 - Scelta impianto ad albero, già aperto sui primi due livelli, anche in: Pianifica manutenzione, Pianificazione automatica (solo un impianto), Altra attività, Nuovo ricambio.
 
