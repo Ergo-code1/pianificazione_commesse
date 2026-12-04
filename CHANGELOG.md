@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.3.1 — 2026-12-04
+- Importazione Excel: se la cella Manutentore è vuota, l'esecutore resta vuoto.
+
 ## 3.3.0 — 2026-12-04
 - Esportazione Excel: colonna «Manutentore» con elenco a tendina dei manutentori (al posto di «Fornitore esterno»); all'importazione diventa l'esecutore degli interventi.
 
