@@ -47,7 +47,7 @@ s=rep(s,"getY:async y=>{const d=fsGet(await getDoc(bdoc(db,'manutStorico',String
 s=rep(s,"saveY:async(y,arr)=>RIP()||setDoc(bdoc(db,'manutStorico',String(y)),fsEnc({att:arr})),","saveY:async(y,arr)=>RIP()||FBM.txY(y,{att:[]},{att:arr}),")
 # pulsante nascosto: 5 tocchi sul titolo
 s=rep(s,"<h1 onclick=\"window.epTap&&epTap()\">Ergo Plan Beta <span class=\"rev\">v${VERSIONE}</span></h1><div cl","<h1 onclick=\"window.betaTap&&betaTap()\">Ergo Plan Beta <span class=\"rev\">v${VERSIONE}</span></h1><div cl")
-s=re.sub(r'manutenzione\.js\?v=([0-9.]+)',r'manutenzione.js?v=\1b4',s)
+s=re.sub(r'manutenzione\.js\?v=([0-9.]+)',r'manutenzione.js?v=\1b5',s)
 s=rep(s,'<script src="manutenzione.js','<script>window.betaTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.betaMenu&&MNX.betaMenu()}}})();</script>\n<script src="manutenzione.js')
 open(os.path.join(B,'index.html'),'w',encoding='utf-8').write(s)
 m=open(os.path.join(R,'manutenzione.js'),encoding='utf-8').read()
@@ -80,19 +80,19 @@ function pianSim(){if(!okB())return -1;if(!EPT.d&&!MN._eptT){MN._eptT=1;EPT.load
  M.imp.forEach(i=>{if(!i.dism&&!i.avviato)i.avviato=M.simDa||t});
  M.planD=t;(M.log=M.log||[]).push({t:new Date().toISOString().slice(0,16).replace('T',' '),chi:me()||'sistema',az:'Simulazione',att:null,imp:null,cod:'',man:null,txt:n+' attività pianificate'});return n}
 // passato: chiusure simulate fino a oggi, distribuite in modo uniforme sui giorni lavorativi (escluse fornitore ed evento)
-async function simula(man){
+async function simula(man){const sA=M.noSim?null:M.simA;
  if(MN._sim)return;if(!isR())return man&&mt('Solo il responsabile manutenzione può aggiornare la simulazione');
  if(!okB())return man&&mt('Dati non ancora caricati: riprova tra qualche secondo');
  const t=tdy();if(man){const o=prompt('Ore di manutenzione al giorno (attuale: '+(+M.oreG>0?M.oreG:16)+')',String(+M.oreG>0?M.oreG:16));if(o===null)return;const h=parseFloat(String(o).replace(',','.'));if(!(h>0&&h<=200))return mt('Numero di ore non valido');M.oreG=h;
   const fut=confirm('Pianificare anche le manutenzioni future?\n\nOK = sì, con i manutentori in turno (turni e ferie)\nAnnulla = no, solo le manutenzioni passate');
-  if(!fut){M.simFut=0;const n0=M.att.length;M.att=M.att.filter(a=>!(a.sim&&a.due&&a.due>t&&!a.ok.some(Boolean)));M.vis=M.vis.filter(v=>!v.sim||M.att.some(a=>a.vis===v.id));if(M.simA===t){saveM();refresh();return mt('Futuro non pianificato'+(n0-M.att.length?': tolte '+(n0-M.att.length)+' attività simulate':''))}}else M.simFut=1;
+  if(!fut){M.simFut=0;const n0=M.att.length;M.att=M.att.filter(a=>!(a.sim&&a.due&&a.due>t&&!a.ok.some(Boolean)));M.vis=M.vis.filter(v=>!v.sim||M.att.some(a=>a.vis===v.id));if(sA===t){saveM();refresh();return mt('Futuro non pianificato'+(n0-M.att.length?': tolte '+(n0-M.att.length)+' attività simulate':''))}}else M.simFut=1;
   await EPT.load().catch(()=>{});
-  if(fut&&M.simA===t&&M.planD===t&&confirm('Ripianificare il futuro con '+h+' ore al giorno?\n(le attività pianificate dalla simulazione vengono ricalcolate)')){M.att=M.att.filter(a=>!(a.sim&&a.due&&a.due>t&&!a.ok.some(Boolean)));M.vis=M.vis.filter(v=>!v.sim||M.att.some(a=>a.vis===v.id));const k=pianSim();saveM();refresh();return mt('Ripianificate '+k+' attività con '+h+' ore al giorno')}
-  if(M.simA===t&&M.planD===t&&fut){if(confirm('Simulazione già aggiornata a oggi.\n\nVuoi RIPARTIRE DA ZERO? La Beta viene cancellata e ricopiata da Ergo Plan, poi la simulazione viene rifatta.'))(FB.betaReset?FB.betaReset():Promise.reject(new Error('pagina non aggiornata, ricaricala e riprova'))).catch(er=>alert('Reset non riuscito: '+(er.message||FB.err(er))));return}
-  if(M.simA!==t&&!confirm(M.simA?'Aggiornare la simulazione dal '+fd(M.simA)+' a oggi?':'Eseguire la simulazione degli ultimi 12 mesi?'))return}
+  if(fut&&sA===t&&M.planD===t&&confirm('Ripianificare il futuro con '+h+' ore al giorno?\n(le attività pianificate dalla simulazione vengono ricalcolate)')){M.att=M.att.filter(a=>!(a.sim&&a.due&&a.due>t&&!a.ok.some(Boolean)));M.vis=M.vis.filter(v=>!v.sim||M.att.some(a=>a.vis===v.id));const k=pianSim();saveM();refresh();return mt('Ripianificate '+k+' attività con '+h+' ore al giorno')}
+  if(sA===t&&M.planD===t&&fut){if(confirm('Simulazione già aggiornata a oggi.\n\nVuoi RIPARTIRE DA ZERO? La Beta viene cancellata e ricopiata da Ergo Plan, poi la simulazione viene rifatta.'))(FB.betaReset?FB.betaReset():Promise.reject(new Error('pagina non aggiornata, ricaricala e riprova'))).catch(er=>alert('Reset non riuscito: '+(er.message||FB.err(er))));return}
+  if(sA!==t&&!confirm(sA?'Aggiornare la simulazione dal '+fd(sA)+' a oggi?':'Eseguire la simulazione degli ultimi 12 mesi?'))return}
  MN._sim=1;try{
- if(M.simA===t){const k=pianSim();saveM();refresh();return mt('Simulazione: '+k+' attività pianificate (manutentori in turno)')}
- capB();const first=!M.simA,from=first?addM(t,-12):addD(M.simA,1),pool=poolB(),rnd=()=>pool[Math.floor(Math.random()*pool.length)];
+ if(sA===t){const k=pianSim();saveM();refresh();return mt('Simulazione: '+k+' attività pianificate (manutentori in turno)')}
+ capB();const first=!sA,from=first?addM(t,-12):addD(sA,1),pool=poolB(),rnd=()=>pool[Math.floor(Math.random()*pool.length)];
  const AS=JSON.parse(JSON.stringify(M.ass)),IM=JSON.parse(JSON.stringify(M.imp)),II=id=>IM.find(x=>x.id===id);
  const Q=[];
  for(const s of AS){const p=P(s.proc);if(!p||p._miss||p.est||p.tipo==='evento'||!(+p.int))continue;const i=II(s.imp);if(!i||i.dism)continue;
@@ -112,11 +112,12 @@ async function simula(man){
  for(const y of Object.keys(add).sort()){const arr=H[y];arr.push(...add[y]);await saveYm(y);if(!(M.anni||[]).includes(y))(M.anni=M.anni||[]).push(y)}
  M.ass=AS;M.imp=IM;if(first)M.simDa=from;
  if(drop.size){M.att=M.att.filter(a=>!drop.has(a.id));M.vis=M.vis.filter(v=>M.att.some(a=>a.vis===v.id))}
- M.simA=t;(M.log=M.log||[]).push({t:new Date().toISOString().slice(0,16).replace('T',' '),chi:me()||'sistema',az:'Simulazione',att:null,imp:null,cod:'',man:null,txt:n+' attività simulate dal '+fd(from)+' al '+fd(t)+' (max '+(CAPMIN/60)+' ore al giorno)'});
+ M.simA=t;delete M.noSim;(M.log=M.log||[]).push({t:new Date().toISOString().slice(0,16).replace('T',' '),chi:me()||'sistema',az:'Simulazione',att:null,imp:null,cod:'',man:null,txt:n+' attività simulate dal '+fd(from)+' al '+fd(t)+' (max '+(CAPMIN/60)+' ore al giorno)'});
  const np=M.simFut?pianSim():-1;saveM();refresh();mt('Simulazione: '+n+' attività fatte dal '+fd(from)+' a oggi'+(M.simFut?', '+Math.max(np,0)+' pianificate':', futuro non pianificato'))}
  catch(er){mt('Simulazione NON riuscita: '+(er.message||FB.err(er)))}finally{MN._sim=0}}
 """
 m=rep(m,"window.MNX=",SIM+"window.MNX=")
+m=rep(m,"const dn=new Set();(H[y]||[]).filter(a=>im(a.imp)).forEach(a=>{const k=a.vis||(a.imp+a.chiusa);if(!dn.has(k)){dn.add(k);fatte[+a.chiusa.slice(5,7)-1]++}});","const dn=new Set();(H[y]||[]).filter(a=>im(a.imp)).forEach(a=>{const k=a.vis||(a.imp+a.chiusa);if(!dn.has(k)){dn.add(k);fatte[+a.chiusa.slice(5,7)-1]++;if(a.sim&&!a.vis)pian[+a.chiusa.slice(5,7)-1]++}});")
 m=rep(m,"window.MNX={","window.MNX={simula,")
 # Torna alla situazione di Ergo Plan (copia pulita, senza simulazione)
 m=rep(m,"window.MNX={","window.MNX={betaBack(){if(!isR())return mt('Solo il responsabile manutenzione');if(!confirm('Tornare alla situazione attuale di Ergo Plan?\\n\\nTutti i dati della Beta (pianificazioni, chiusure, prove) vengono cancellati e ricopiati da Ergo Plan, senza simulazione. Ergo Plan non viene toccato.'))return;try{localStorage.setItem('epBetaNoSim','1')}catch(e){}(FB.betaReset?FB.betaReset():Promise.reject(new Error('ricarica la pagina e riprova'))).catch(er=>alert('Non riuscito: '+(er.message||FB.err(er))))},")
