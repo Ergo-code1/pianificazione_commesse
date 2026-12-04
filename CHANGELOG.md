@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.1.4 — 2026-12-04
+- Intervento non programmato: l'impianto si sceglie da un albero a cartelle (zone › sottozone › impianti) che si aprono con un clic.
+
 ## 3.1.3 — 2026-12-02
 - Scheda impianto: anche le attività in più della stessa procedura (es. riaperte) si trascinano in «Fatte» (con data ed esecutore) o in «Da fare».
 - Finestra attività: il responsabile può indicare la data di esecuzione («eseguita il») prima di completarla.
