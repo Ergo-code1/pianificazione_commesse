@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.5 — 2026-12-04
+- Scheda impianto: titolo in evidenza con la data sotto («effettuata il …»); anche le segnalazioni chiuse in forma compatta.
+
 ## 3.2.4 — 2026-12-04
 - Scheda impianto compatta: righe contenute nella colonna, descrizione su massimo 2 righe con data visibile.
 
