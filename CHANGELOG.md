@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.1.6 — 2026-12-04
+- Manutenzione → Impianti: elenco a cartelle (categorie) apribili, primi due livelli già aperti; con ricerca o filtro si aprono tutte.
+
 ## 3.1.5 — 2026-12-04
 - Scelta impianto ad albero, già aperto sui primi due livelli, anche in: Pianifica manutenzione, Pianificazione automatica (solo un impianto), Altra attività, Nuovo ricambio.
 
