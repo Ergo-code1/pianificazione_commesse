@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.3.5 — 2026-12-04
+- Scheda impianto: «Guasto / in riparazione» sospende le manutenzioni (tolte le attività non iniziate); «Impianto agibile» le fa ripartire facendo slittare le scadenze dei giorni di fermo. I fermi restano registrati nella scheda.
+
 ## 3.3.4 — 2026-12-04
 - Calendario manutenzione: le scadenze da pianificare (prossimi 90 giorni) compaiono in arancio tratteggiato sulla data consigliata; trascinandole su un giorno si pianificano e si apre l'assegnazione del manutentore.
 
