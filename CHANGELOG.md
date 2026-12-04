@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.1.5 — 2026-12-04
+- Scelta impianto ad albero, già aperto sui primi due livelli, anche in: Pianifica manutenzione, Pianificazione automatica (solo un impianto), Altra attività, Nuovo ricambio.
+
 ## 3.1.4 — 2026-12-04
 - Intervento non programmato: l'impianto si sceglie da un albero a cartelle (zone › sottozone › impianti) che si aprono con un clic.
 
