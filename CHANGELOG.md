@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.3 — 2026-12-04
+- Scheda impianto: procedure (da fare, pianificate, fatte) in forma compatta su una riga; si aprono con un tocco.
+
 ## 3.2.2 — 2026-12-04
 - Griglia mese per mese: pianificate e fatte contate per attività, come il riquadro «Fatte questo mese».
 
