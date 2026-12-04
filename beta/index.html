@@ -395,7 +395,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 @media(max-width:700px){.mn-cal{display:none}.mn-agenda{display:grid;gap:10px}.mn-ag{display:grid;gap:4px}.mn-chip{font-size:13px;padding:6px 8px}}
 .mn-grp{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface);display:grid;gap:8px}
 .mn-gh{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center}
-.mn-gh h3{font-size:16px}.mn-grp .mn-it{background:var(--bg)}
+.mn-gh h3{font-size:16px}summary.mn-gh{cursor:pointer;list-style:none}summary.mn-gh::-webkit-details-marker{display:none}summary.mn-gh>div:first-child::before{content:'▸';float:left;margin-right:8px;color:var(--muted);transition:transform .15s}details.mn-grp[open]>summary.mn-gh>div:first-child::before{transform:rotate(90deg)}details.mn-grp:not([open]){gap:0}.mn-grp .mn-it{background:var(--bg)}
 .mn-pers{margin-top:22px;display:grid;gap:10px}.mn-pers>h3{display:flex;gap:8px;align-items:center}
 .mn-empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:20px;text-align:center}
 .mn-ovl{position:fixed;inset:0;background:rgb(0 0 0/.5);display:grid;place-items:start center;z-index:45;padding:32px 12px;overflow:auto}
@@ -436,7 +436,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.2.6';
+const VERSIONE='3.2.7';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -1171,7 +1171,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 </script>
 <script>window.epTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.tapMenu&&MNX.tapMenu()}}})();</script>
 <script>window.betaTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.betaMenu&&MNX.betaMenu()}}})();</script>
-<script src="manutenzione.js?v=3.2.6b6"></script>
+<script src="manutenzione.js?v=3.2.7b6"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";

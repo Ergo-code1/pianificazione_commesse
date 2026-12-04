@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.7 — 2026-12-04
+- Attività assegnate: impianti chiusi a tendina; un tocco apre le procedure da fare.
+
 ## 3.2.6 — 2026-12-04
 - Manutenzione: dai turni sincronizzati si considerano solo i manutentori, escluso il reparto Manutenzione stampi.
 
