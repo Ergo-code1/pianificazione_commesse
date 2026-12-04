@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.1.8 — 2026-12-04
+- Segnalazioni: filtro Zona ad albero; nella nuova/modifica segnalazione l'impianto si sceglie dall'albero (zona inclusa). Filtri Zona ad albero anche nelle altre liste.
+
 ## 3.1.7 — 2026-12-04
 - Filtri Categoria (Impianti) e Impianto (Storico e altre liste): la casella apre un albero a cartelle, primi due livelli aperti. Layout invariato.
 
