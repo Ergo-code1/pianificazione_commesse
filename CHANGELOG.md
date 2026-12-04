@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.9 — 2026-12-04
+- Tipi componenti: «Elimina tipo» (i componenti si spostano in un altro tipo, che ne riceve le procedure).
+- Zone/categorie: si eliminano anche se hanno sotto-livelli o impianti (passano al livello superiore).
+
 ## 3.1.8 — 2026-12-04
 - Segnalazioni: filtro Zona ad albero; nella nuova/modifica segnalazione l'impianto si sceglie dall'albero (zona inclusa). Filtri Zona ad albero anche nelle altre liste.
 
