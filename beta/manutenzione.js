@@ -251,9 +251,9 @@ const dot=(t,c)=>`<span class="mn-st" style="color:${c}">${t}</span>`;
 
 const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 function yCounts(y,imp){const im=typeof imp==='function'?imp:(x=>!imp||x===imp);const pian=Array(12).fill(0),fatte=Array(12).fill(0);
- M.vis.filter(v=>v.data.startsWith(y)&&im(v.imp)).forEach(v=>pian[+v.data.slice(5,7)-1]++);
- const lo=new Set();M.att.filter(a=>!a.vis&&a.due&&a.due.startsWith(y)&&im(a.imp)).forEach(a=>{const k=a.due+a.imp;if(!lo.has(k)){lo.add(k);pian[+a.due.slice(5,7)-1]++}});
- const dn=new Set();(H[y]||[]).filter(a=>im(a.imp)).forEach(a=>{const k=a.vis||(a.imp+a.chiusa);if(!dn.has(k)){dn.add(k);fatte[+a.chiusa.slice(5,7)-1]++;if(a.sim&&!a.vis)pian[+a.chiusa.slice(5,7)-1]++}});
+ // conteggio per attività (come «Fatte questo mese»): pianificate = aperte con data nel mese + chiuse nel mese
+ M.att.filter(a=>a.due&&a.due.startsWith(y)&&im(a.imp)).forEach(a=>pian[+a.due.slice(5,7)-1]++);
+ (H[y]||[]).filter(a=>a.chiusa&&im(a.imp)).forEach(a=>{const k=+a.chiusa.slice(5,7)-1;fatte[k]++;pian[k]++});
  return{pian,fatte}}
 function yearGrid(y,imp,fn,selM){const c=yCounts(y,imp),cur=tdy().slice(0,7);
  return `<div class="mn-yr">${MESI.map((m,k)=>{const ym=y+'-'+String(k+1).padStart(2,'0');return `<button class="mn-mo${ym===selM?' sel':''}${ym===cur?' cur':''}${ym<cur?' past':''}" onclick="MNX.${fn}('${ym}')"><b>${m}</b><span class="${c.pian[k]?'p':''}">${c.pian[k]} pianificate</span><span class="${c.fatte[k]?'f':''}">${c.fatte[k]} fatte</span></button>`}).join('')}</div>`}

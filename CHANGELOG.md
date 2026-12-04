@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.2 — 2026-12-04
+- Griglia mese per mese: pianificate e fatte contate per attività, come il riquadro «Fatte questo mese».
+
 ## 3.2.1 — 2026-12-04
 - Ergo Plan Beta: la simulazione solo del passato funziona anche dopo «Torna a Ergo Plan»; nella griglia mese per mese le manutenzioni simulate contano come pianificate e fatte.
 
