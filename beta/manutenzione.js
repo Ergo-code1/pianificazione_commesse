@@ -66,7 +66,7 @@ function onRemote(d){const txt=stab(d||{});if(txt===lastM)return;const loc=MN.ba
  const o=document.getElementById('mnOvl');if(o&&!o.hidden)return;
  if(!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))refresh()}
 function onProc(d){MN.procL=true;MN.pdoc=d&&d.proc||null;if(MN.mainL&&(!M.proc||!M.proc.length)){const m0=lastM;lastM='';onRemote(JSON.parse(m0||'{}'))}}
-function start(){MN._simT||(MN._simT=setInterval(()=>{if(localStorage.getItem('epBetaNoSim')){if(!okB())return;localStorage.removeItem('epBetaNoSim');M.simA=M.planD=tdy();M.noSim=1;saveM();clearInterval(MN._simT);refresh();return mt('Beta allineata a Ergo Plan: nessuna simulazione')}if(M.simA&&M.planD===tdy())return clearInterval(MN._simT);if(M.simA){const k=pianSim();if(k>=0){clearInterval(MN._simT);saveM();refresh();mt('Simulazione: '+k+' attività pianificate')}return}simula(false)},5000));if(!window.FBM||window.FBM._u)return;MN.err=null;window.FBM.listenDoc&&window.FBM.listenDoc('manutDoc','_proc',onProc,er=>{MN.procErr=FB.err(er);mt('Procedure non leggibili: '+MN.procErr);onProc(null)});window.FBM.listen(d=>{if(d===null){MN.ready=true;if(isR()&&!M.tipi.length)seedBase();refresh();return}onRemote(d)},er=>{MN.err=FB.err(er);draw()})}
+function start(){MN._simT||(MN._simT=setInterval(()=>{if(localStorage.getItem('epBetaNoSim')){if(!okB())return;localStorage.removeItem('epBetaNoSim');M.simA=M.planD=tdy();M.noSim=1;saveM();clearInterval(MN._simT);refresh();return mt('Beta allineata a Ergo Plan: nessuna simulazione')}if(M.simA&&(M.planD===tdy()||!M.simFut))return clearInterval(MN._simT);if(M.simA){const k=pianSim();if(k>=0){clearInterval(MN._simT);saveM();refresh();mt('Simulazione: '+k+' attività pianificate')}return}simula(false)},5000));if(!window.FBM||window.FBM._u)return;MN.err=null;window.FBM.listenDoc&&window.FBM.listenDoc('manutDoc','_proc',onProc,er=>{MN.procErr=FB.err(er);mt('Procedure non leggibili: '+MN.procErr);onProc(null)});window.FBM.listen(d=>{if(d===null){MN.ready=true;if(isR()&&!M.tipi.length)seedBase();refresh();return}onRemote(d)},er=>{MN.err=FB.err(er);draw()})}
 const HB={},HT={};
 async function storico(y,force){y=String(y);if(!H[y]||force||Date.now()-(HT[y]||0)>60000){const l=await window.FBM.getY(y).catch(er=>{mt('Storico non leggibile: '+FB.err(er));return null});if(l){const ob=HB[y];HB[y]=JSON.parse(JSON.stringify(l));HT[y]=Date.now();H[y]=H[y]&&ob&&!force?window.EPM.mergeVal(ob,H[y],l):l}else if(!H[y])H[y]=[]}return H[y]}
 // salva lo storico dell'anno fondendolo con le chiusure fatte da altri
@@ -678,7 +678,7 @@ function apSim(o){const res={vis:[],skip:[],carico:{},pers:[]};const svC=M.cat.f
  imps.forEach(i=>{let it=M.ass.filter(s=>s.imp===i.id&&P(s.proc)&&!P(s.proc)._miss&&!planned(s)).map(s=>({s,p:P(s.proc),due:dueOf(s)})).filter(x=>x.due&&x.due<=o.a&&!(x.s.comp&&(o.excC||[]).includes(i.id+'|'+x.s.comp)));
   it.filter(x=>x.p.est&&!o.est).forEach(x=>res.skip.push({i,p:x.p,why:'fornitore esterno'}));it=it.filter(x=>!x.p.est||o.est);
   it.filter(x=>x.p.tipo==='evento'&&!o.evt).forEach(x=>res.skip.push({i,p:x.p,why:'a evento'}));it=it.filter(x=>x.p.tipo!=='evento'||o.evt);
-  it.sort((a,b)=>a.due<b.due?-1:1);while(it.length){const d0=it[0].due,lim=o.unFermo&&!it[0].p.est?o.a:addD(d0<o.da?o.da:d0,o.tol);const ex=!!it[0].p.est,sel=x=>x.due<=lim&&(!o.unFermo||!!x.p.est===ex);const g=it.filter(sel);it=it.filter(x=>!sel(x));const TMAX=480,ch=[];g.slice().sort((a,b)=>minOf(b.p,o)-minOf(a.p,o)).forEach(x=>{const m=minOf(x.p,o),c=ch.find(c=>c.min+m<=TMAX);if(c){c.it.push(x);c.min+=m}else ch.push({it:[x],min:m})});const sib={};const nF=groups.filter(x=>x.i===i).length;ch.forEach(c=>groups.push({i,nF,pr:prioOf(o,i),it:c.it,due:d0,min:c.min,sib,parti:ch.length}))}});
+  it.sort((a,b)=>a.due<b.due?-1:1);while(it.length){const d0=it[0].due,lim=addD(d0<o.da?o.da:d0,o.unFermo&&!it[0].p.est?Math.max(15,+o.tol||0):o.tol);const ex=!!it[0].p.est,sel=x=>x.due<=lim&&(!o.unFermo||!!x.p.est===ex);const g=it.filter(sel);it=it.filter(x=>!sel(x));const TMAX=480,ch=[];g.slice().sort((a,b)=>minOf(b.p,o)-minOf(a.p,o)).forEach(x=>{const m=minOf(x.p,o),c=ch.find(c=>c.min+m<=TMAX);if(c){c.it.push(x);c.min+=m}else ch.push({it:[x],min:m})});const sib={};const nF=groups.filter(x=>x.i===i).length;ch.forEach(c=>groups.push({i,nF,pr:prioOf(o,i),it:c.it,due:d0,min:c.min,sib,parti:ch.length}))}});
  // prima gli impianti prioritari, poi le zone prioritarie, poi gli altri; a pari priorità la scadenza più vicina
  // equilibrio: giro = n° del fermo sull'impianto; i prioritari possono avere al massimo xPrio passaggi in più degli altri
  const giro=g=>Math.max(0,g.nF-(g.pr<2?Math.max(0,+o.xPrio||0):0));
@@ -739,7 +739,7 @@ function drawAP0(){const o=AP.p;if(AP.step==='res')return drawAPres();
   ${num('maxW','Impianti prioritari fermi max a settimana',0,20,'0 = nessun limite; mai due impianti prioritari fermi lo stesso giorno; vale per impianti e zone prioritarie')}
   ${num('xPrio','Passaggi in più per gli impianti prioritari',0,20,'nel periodo: un impianto non torna una volta in più finché gli altri non hanno avuto il loro passaggio; i prioritari possono averne fino a questo numero in più')}
   ${num('minDef','Durata se la procedura non la indica (min)',5,480)}</div>
-  <label class="mn-chk"><input type="checkbox" ${o.unFermo?'checked':''} onchange="MNX.apSet('unFermo',this.checked)"> Un solo fermo per macchina: tutte le manutenzioni interne del periodo insieme</label>
+  <label class="mn-chk"><input type="checkbox" ${o.unFermo?'checked':''} onchange="MNX.apSet('unFermo',this.checked)"> Un solo fermo per macchina: insieme le manutenzioni interne che scadono entro 15 giorni (le altre in un fermo successivo)</label>
   <label class="mn-chk"><input type="checkbox" ${o.est?'checked':''} onchange="MNX.apSet('est',this.checked)"> Includi gli interventi con fornitore esterno</label>
   <details ${AP.prOpen==='x'?'open':''} ontoggle="MNX.apPr('x',this.open)"><summary style="cursor:pointer">Esclusi dal giro: <b id="apXs">${o.excI.length+o.excC.length?o.excI.length+' impianti, '+o.excC.length+' macchine':'nessuno'}</b></summary>
    <div style="font-size:13px;margin-top:6px"><b>Zone intere</b><div style="columns:2;margin-top:4px">${zoneTree().map(c=>{const L=M.imp.filter(i=>!i.dism&&catDesc(c.id).has(i.cat));const on=L.length&&L.every(i=>o.excI.includes(i.id));return `<label class="mn-chk" style="padding-left:${c.d*16}px"><input type="checkbox" ${on?'checked':''} ${L.length?'':'disabled'} onchange="MNX.apXZ('${c.id}',this.checked)"> ${e_(c.nome)} <span class="muted">(${L.length})</span></label>`}).join('')||'<span class="muted">Nessuna zona definita</span>'}</div></div>
@@ -828,6 +828,42 @@ const APX={
   M.autoP=JSON.parse(JSON.stringify(AP.p));saveM();closeO();mt('Pianificati '+f+' fermi con '+n+' procedure'+(fz?' · '+fz+' fermi scartati: manutentore fuori dalle sue zone, rigenera la proposta':''))},
  car(k,v){MN.car[k]=v;draw()}
 };
+// ===== Simula manutenzioni passate (5 tocchi sul titolo; admin o responsabile manutenzione) =====
+const offP=d=>[0,6].includes(new Date(d+'T12:00:00').getDay())||((typeof S!=='undefined'&&S.fest)||[]).includes(d);
+const wkP=d=>{let x=d,g=0;while(g++<30&&offP(x))x=addD(x,1);return x};
+// chi ha eseguito: la persona scelta, altrimenti un manutentore in turno quel giorno (stabilimento giusto), altrimenti uno a caso
+function spMan(i,d,man){if(man)return man;const o=M.autoP||{},svC=M.cat.find(c=>!c.par&&/settimo/i.test(c.nome||'')),sv=!!(svC&&catDesc(svC.id).has(i.cat));
+ const R=EPT.rows().filter(r=>isManR(r)&&r.ep&&!PPof(o,r.ep).off),rn=L=>L[Math.floor(Math.random()*L.length)];
+ const L=R.filter(r=>EPT.work(r,d)&&EPT.sv(r,d)===sv&&canImp(PPof(o,r.ep),i));if(L.length)return rn(L).ep;
+ const L2=R.filter(r=>canImp(PPof(o,r.ep),i));if(L2.length)return rn(L2).ep;const P2=PERS()||[];return P2.length?rn(P2):(me()||'Manutentore')}
+function spTree(){const kids=par=>M.cat.filter(c=>(c.par||null)===(par||null)).sort((a,b)=>a.nome.localeCompare(b.nome));
+ const imps=cid=>M.imp.filter(i=>!i.dism&&(i.cat||null)===(cid||null)).sort((a,b)=>String(a.cod).localeCompare(String(b.cod),'it',{numeric:true}));
+ const imp=i=>`<label class="mn-chk" style="margin:2px 0"><input type="checkbox" data-i="${i.id}"> <span>🔧 <b>${e_(i.cod)}</b> ${e_(i.nome)}</span></label>`;
+ const node=(c,d)=>{const inner=kids(c.id).map(k=>node(k,d+1)).join('')+imps(c.id).map(imp).join('');if(!inner)return'';
+  return `<details ${d<1?'open':''} style="margin-left:${d?14:0}px"><summary style="cursor:pointer;padding:3px 0"><input type="checkbox" data-z="1" onclick="event.stopPropagation()" onchange="this.closest('details').querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=this.checked)"> 📁 ${e_(c.nome)}</summary><div style="margin-left:14px">${inner}</div></details>`};
+ return kids(null).map(c=>node(c,0)).join('')+imps(null).map(imp).join('')}
+async function spRun(){if(!isR())return mt('Solo admin o responsabile manutenzione');if(MN._sp)return;if(!MN.base||!M.proc.length)return mt('Dati non ancora caricati: riprova tra qualche secondo');
+ const v=id=>(document.getElementById(id)||{}).value||'',da=v('spDa'),a=v('spA'),man=v('spMan'),est=!!(document.getElementById('spEst')||{}).checked,t=tdy();
+ if(!da||!a||da>a)return mt('Date non valide');if(a>t)return mt('La data «al» non può essere dopo oggi');
+ const ids=[...document.querySelectorAll('#mnOvl input[data-i]:checked')].map(x=>x.dataset.i);if(!ids.length)return mt('Scegli almeno un impianto');
+ if(!confirm('Registrare come eseguite dal '+fd(da)+' al '+fd(a)+' le manutenzioni previste su '+ids.length+' impianti?'))return;
+ MN._sp=1;mt('Simulazione in corso…');try{await EPT.load().catch(()=>{});
+  const add={},upd=[],drop=new Set(),fI={};let n=0;
+  for(const s of M.ass){if(!ids.includes(s.imp))continue;const p=P(s.proc);if(!p||p._miss||p.tipo==='evento'||!(+p.int)||(p.est&&!est))continue;const i=I(s.imp);if(!i||i.dism)continue;
+   let d=!s.next||s.next<da?da:s.next,last=s.last,next=s.next,g=0,k=0;
+   while(d<=a&&g++<400){const ch=wkP(d);if(ch>a)break;const mn=spMan(i,ch,man);
+    (add[ch.slice(0,4)]=add[ch.slice(0,4)]||[]).push({id:nid('a'),sim:1,vis:null,ass:s.id,imp:s.imp,comp:s.comp||null,proc:s.proc,due:d,man:mn,ok:p.steps.map(()=>true),foto:p.steps.map(()=>[]),note:'Simulata (manutenzioni passate)',chiusa:ch,esec:mn,parziale:0,_imp:i.cod+' '+i.nome,_cat:null,_cmp:CMP(s),_pcod:p.cod,_pdesc:p.desc,_norma:p.norma||'',_steps:p.steps.map(x=>({t:x.t,foto:x.foto}))});
+    last=ch;next=addM(p.tipo==='cal'?d:ch,p.int);d=next;k++;n++;if(!fI[i.id]||fI[i.id]>ch)fI[i.id]=ch}
+   if(k){upd.push({id:s.id,last,next});M.att.forEach(x=>{if(x.ass===s.id&&!x.chiusa&&(!x.due||x.due<=a)&&!(x.ok||[]).some(Boolean))drop.add(x.id)})}}
+  if(!n){MN._sp=0;return mt('Nessuna manutenzione da registrare nel periodo (procedure non ancora scadute o a evento)')}
+  for(const y of Object.keys(add)){const arr=await storico(y,true);if(!arr)throw new Error('storico '+y+' non leggibile');if(JSON.stringify(arr.concat(add[y])).length>900000)throw new Error('lo storico del '+y+' supererebbe 1 MB')}
+  for(const y of Object.keys(add).sort()){H[y].push(...add[y]);await saveYm(y);if(!(M.anni||[]).includes(y))(M.anni=M.anni||[]).push(y)}
+  upd.forEach(u=>{const s=M.ass.find(x=>x.id===u.id);if(s){s.last=u.last;s.next=u.next;s.incompleto=null}});
+  Object.entries(fI).forEach(([id,d])=>{const i=I(id);if(i&&(!i.avviato||i.avviato>d))i.avviato=d});
+  if(drop.size){const vs=new Set(M.att.filter(x=>drop.has(x.id)&&x.vis).map(x=>x.vis));M.att=M.att.filter(x=>!drop.has(x.id));M.vis=M.vis.filter(v=>!vs.has(v.id)||M.att.some(x=>x.vis===v.id))}
+  (M.log=M.log||[]).push({t:new Date().toISOString().slice(0,16).replace('T',' '),chi:me()||'sistema',az:'Simulazione',att:null,imp:null,cod:'',man:null,txt:n+' manutenzioni registrate come eseguite dal '+fd(da)+' al '+fd(a)+' su '+ids.length+' impianti'+(drop.size?' · tolte '+drop.size+' attività aperte':'')});
+  saveM();closeO();mt('✓ '+n+' manutenzioni registrate come eseguite'+(drop.size?' · '+drop.size+' attività aperte tolte':''))}
+ catch(er){mt('Simulazione NON riuscita: '+(er.message||FB.err(er)))}finally{MN._sp=0}}
 
 // ===== Ergo Plan Beta: simulazione =====
 const offB=d=>typeof offD==='function'?offD(d):[0,6].includes(new Date(d+'T12:00:00').getDay());
@@ -837,7 +873,11 @@ const poolB=()=>{let p=(PERS()||[]).filter(x=>x&&!/yassine|alessandro/i.test(x))
 const MINB=p=>(+p.min>0?+p.min:60);let CAPMIN=16*60;const capB=()=>CAPMIN=Math.round((+M.oreG>0?+M.oreG:16)*60);
 const okB=()=>isR()&&MN.base&&MN.mainL&&!MN.noProc&&M.proc.length&&!MN.old;
 // futuro: ogni procedura ha la sua prossima esecuzione pianificata. Una visita per impianto e mese, max 16 ore di lavoro al giorno (tempo stimato delle procedure, 60 min se manca; festivi esclusi)
-function pianSim(){if(!okB())return -1;capB();const t=tdy(),pool=poolB(),rnd=()=>pool[Math.floor(Math.random()*pool.length)],cnt={};
+function pianSim(){if(!okB())return -1;if(!EPT.d&&!MN._eptT){MN._eptT=1;EPT.load();return -1}capB();const t=tdy(),cnt={},cP={},oP=M.autoP||{},svC=M.cat.find(c=>!c.par&&/settimo/i.test(c.nome||'')),svZ=svC?catDesc(svC.id):new Set();
+ const RW=EPT.d?EPT.rows().filter(r=>isManR(r)&&r.ep&&!PPof(oP,r.ep).off&&PPof(oP,r.ep).prev&&!/yassine|alessandro/i.test(r.ep)):[];
+ // persona in turno quel giorno, nello stabilimento dell'impianto, abilitata alla zona, entro 8 ore
+ const who=(i,d,mins)=>{const L=RW.filter(r=>{const w=EPT.work(r,d);if(!w||EPT.sv(r,d)!==svZ.has(i.cat)||!canImp(PPof(oP,r.ep),i))return false;const u=cP[r.ep+'|'+d]||0;return !u||u+mins<=480});if(!L.length)return null;const mn=Math.min(...L.map(r=>cP[r.ep+'|'+d]||0)),L2=L.filter(r=>(cP[r.ep+'|'+d]||0)===mn),r=L2[Math.floor(Math.random()*L2.length)];return{ep:r.ep,t:EPT.work(r,d)}};
+ M.vis.forEach(v=>{if(v.data>t&&v.man){const m=M.att.filter(a=>a.vis===v.id).reduce((s,a)=>{const p=PA(a);return s+(p?MINB(p):60)},0);cP[v.man+'|'+v.data]=(cP[v.man+'|'+v.data]||0)+m}});
  M.att.forEach(a=>{if(a.due&&a.due>t){const p=PA(a);cnt[a.due]=(cnt[a.due]||0)+(p?MINB(p):60)}});
  const L=[];let n=0;
  for(const s of M.ass){const p=P(s.proc);if(!p||p._miss)continue;const i=I(s.imp);if(!i||i.dism||planned(s))continue;
@@ -845,7 +885,8 @@ function pianSim(){if(!okB())return -1;capB();const t=tdy(),pool=poolB(),rnd=()=
   L.push({s,d:wkB(s.next&&s.next>t?s.next:addD(t,1))})}
  const G={};L.forEach(x=>{const k=x.s.imp+'|'+x.d.slice(0,7);(G[k]=G[k]||[]).push(x)});
  Object.values(G).map(g=>({g,d:g.map(x=>x.d).sort()[0]})).sort((a,b)=>a.d<b.d?-1:1).forEach(({g,d})=>{
-  const mins=g.reduce((a,x)=>a+MINB(P(x.s.proc)),0);while((cnt[d]||0)>0&&(cnt[d]||0)+mins>CAPMIN)d=nxB(d);cnt[d]=(cnt[d]||0)+mins;const v={id:nid('v'),imp:g[0].s.imp,data:d,man:rnd()};M.vis.push(v);
+  const mins=g.reduce((a,x)=>a+MINB(P(x.s.proc)),0),im=I(g[0].s.imp);let w=null,k=0;while(k++<120){if(!((cnt[d]||0)>0&&(cnt[d]||0)+mins>CAPMIN)&&(!RW.length||(w=who(im,d,mins))))break;d=nxB(d)}
+  cnt[d]=(cnt[d]||0)+mins;if(w)cP[w.ep+'|'+d]=(cP[w.ep+'|'+d]||0)+mins;const v={id:nid('v'),imp:g[0].s.imp,data:d,man:w?w.ep:(RW.length?null:poolB()[Math.floor(Math.random()*poolB().length)]),turno:w?w.t:undefined};if(!v.turno)delete v.turno;M.vis.push(v);
   v.sim=1;g.forEach(({s})=>{const r=pend(s);if(r){r.due=d;r.vis=v.id;r.man=v.man;r.sim=1}else newAtt(s,d,v.id,v.man).sim=1;s.man=v.man;n++})});
  M.imp.forEach(i=>{if(!i.dism&&!i.avviato)i.avviato=M.simDa||t});
  M.planD=t;(M.log=M.log||[]).push({t:new Date().toISOString().slice(0,16).replace('T',' '),chi:me()||'sistema',az:'Simulazione',att:null,imp:null,cod:'',man:null,txt:n+' attività pianificate'});return n}
@@ -854,11 +895,14 @@ async function simula(man){
  if(MN._sim)return;if(!isR())return man&&mt('Solo il responsabile manutenzione può aggiornare la simulazione');
  if(!okB())return man&&mt('Dati non ancora caricati: riprova tra qualche secondo');
  const t=tdy();if(man){const o=prompt('Ore di manutenzione al giorno (attuale: '+(+M.oreG>0?M.oreG:16)+')',String(+M.oreG>0?M.oreG:16));if(o===null)return;const h=parseFloat(String(o).replace(',','.'));if(!(h>0&&h<=200))return mt('Numero di ore non valido');M.oreG=h;
-  if(M.simA===t&&M.planD===t&&confirm('Ripianificare il futuro con '+h+' ore al giorno?\n(le attività pianificate dalla simulazione vengono ricalcolate)')){M.att=M.att.filter(a=>!(a.sim&&a.due&&a.due>t&&!a.ok.some(Boolean)));M.vis=M.vis.filter(v=>!v.sim||M.att.some(a=>a.vis===v.id));const k=pianSim();saveM();refresh();return mt('Ripianificate '+k+' attività con '+h+' ore al giorno')}
-  if(M.simA===t&&M.planD===t){if(confirm('Simulazione già aggiornata a oggi.\n\nVuoi RIPARTIRE DA ZERO? La Beta viene cancellata e ricopiata da Ergo Plan, poi la simulazione viene rifatta.'))(FB.betaReset?FB.betaReset():Promise.reject(new Error('pagina non aggiornata, ricaricala e riprova'))).catch(er=>alert('Reset non riuscito: '+(er.message||FB.err(er))));return}
+  const fut=confirm('Pianificare anche le manutenzioni future?\n\nOK = sì, con i manutentori in turno (turni e ferie)\nAnnulla = no, solo le manutenzioni passate');
+  if(!fut){M.simFut=0;const n0=M.att.length;M.att=M.att.filter(a=>!(a.sim&&a.due&&a.due>t&&!a.ok.some(Boolean)));M.vis=M.vis.filter(v=>!v.sim||M.att.some(a=>a.vis===v.id));if(M.simA===t){saveM();refresh();return mt('Futuro non pianificato'+(n0-M.att.length?': tolte '+(n0-M.att.length)+' attività simulate':''))}}else M.simFut=1;
+  await EPT.load().catch(()=>{});
+  if(fut&&M.simA===t&&M.planD===t&&confirm('Ripianificare il futuro con '+h+' ore al giorno?\n(le attività pianificate dalla simulazione vengono ricalcolate)')){M.att=M.att.filter(a=>!(a.sim&&a.due&&a.due>t&&!a.ok.some(Boolean)));M.vis=M.vis.filter(v=>!v.sim||M.att.some(a=>a.vis===v.id));const k=pianSim();saveM();refresh();return mt('Ripianificate '+k+' attività con '+h+' ore al giorno')}
+  if(M.simA===t&&M.planD===t&&fut){if(confirm('Simulazione già aggiornata a oggi.\n\nVuoi RIPARTIRE DA ZERO? La Beta viene cancellata e ricopiata da Ergo Plan, poi la simulazione viene rifatta.'))(FB.betaReset?FB.betaReset():Promise.reject(new Error('pagina non aggiornata, ricaricala e riprova'))).catch(er=>alert('Reset non riuscito: '+(er.message||FB.err(er))));return}
   if(M.simA!==t&&!confirm(M.simA?'Aggiornare la simulazione dal '+fd(M.simA)+' a oggi?':'Eseguire la simulazione degli ultimi 12 mesi?'))return}
  MN._sim=1;try{
- if(M.simA===t){const k=pianSim();saveM();refresh();return mt('Simulazione: '+k+' attività pianificate')}
+ if(M.simA===t){const k=pianSim();saveM();refresh();return mt('Simulazione: '+k+' attività pianificate (manutentori in turno)')}
  capB();const first=!M.simA,from=first?addM(t,-12):addD(M.simA,1),pool=poolB(),rnd=()=>pool[Math.floor(Math.random()*pool.length)];
  const AS=JSON.parse(JSON.stringify(M.ass)),IM=JSON.parse(JSON.stringify(M.imp)),II=id=>IM.find(x=>x.id===id);
  const Q=[];
@@ -880,9 +924,19 @@ async function simula(man){
  M.ass=AS;M.imp=IM;if(first)M.simDa=from;
  if(drop.size){M.att=M.att.filter(a=>!drop.has(a.id));M.vis=M.vis.filter(v=>M.att.some(a=>a.vis===v.id))}
  M.simA=t;(M.log=M.log||[]).push({t:new Date().toISOString().slice(0,16).replace('T',' '),chi:me()||'sistema',az:'Simulazione',att:null,imp:null,cod:'',man:null,txt:n+' attività simulate dal '+fd(from)+' al '+fd(t)+' (max '+(CAPMIN/60)+' ore al giorno)'});
- const np=pianSim();saveM();refresh();mt('Simulazione: '+n+' attività fatte dal '+fd(from)+' a oggi, '+Math.max(np,0)+' pianificate')}
+ const np=M.simFut?pianSim():-1;saveM();refresh();mt('Simulazione: '+n+' attività fatte dal '+fd(from)+' a oggi'+(M.simFut?', '+Math.max(np,0)+' pianificate':', futuro non pianificato'))}
  catch(er){mt('Simulazione NON riuscita: '+(er.message||FB.err(er)))}finally{MN._sim=0}}
-window.MNX={betaMenu(){if(!isR())return mt('Solo il responsabile manutenzione');ovl('<div class="mn-oh"><h2>Ergo Plan Beta</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div><button class="btn" onclick="MNX.close();MNX.simula(true)">Simulazione: aggiorna a oggi / ore al giorno</button><button class="btn" onclick="MNX.close();MNX.betaBack()">↺ Torna a Ergo Plan (senza simulazione)</button>')},betaBack(){if(!isR())return mt('Solo il responsabile manutenzione');if(!confirm('Tornare alla situazione attuale di Ergo Plan?\n\nTutti i dati della Beta (pianificazioni, chiusure, prove) vengono cancellati e ricopiati da Ergo Plan, senza simulazione. Ergo Plan non viene toccato.'))return;try{localStorage.setItem('epBetaNoSim','1')}catch(e){}(FB.betaReset?FB.betaReset():Promise.reject(new Error('ricarica la pagina e riprova'))).catch(er=>alert('Non riuscito: '+(er.message||FB.err(er))))},simula,
+window.MNX={betaMenu(){if(!isR())return mt('Solo il responsabile manutenzione');ovl('<div class="mn-oh"><h2>Ergo Plan Beta</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div><button class="btn" onclick="MNX.close();MNX.simula(true)">Simulazione ultimi 12 mesi: aggiorna a oggi (futuro facoltativo)</button><button class="btn" onclick="MNX.spOpen()">Simula manutenzioni passate (date e impianti)</button><button class="btn" onclick="MNX.close();MNX.betaBack()">↺ Torna a Ergo Plan (senza simulazione)</button>')},betaBack(){if(!isR())return mt('Solo il responsabile manutenzione');if(!confirm('Tornare alla situazione attuale di Ergo Plan?\n\nTutti i dati della Beta (pianificazioni, chiusure, prove) vengono cancellati e ricopiati da Ergo Plan, senza simulazione. Ergo Plan non viene toccato.'))return;try{localStorage.setItem('epBetaNoSim','1')}catch(e){}(FB.betaReset?FB.betaReset():Promise.reject(new Error('ricarica la pagina e riprova'))).catch(er=>alert('Non riuscito: '+(er.message||FB.err(er))))},simula,tapMenu(){if(!isR())return mt('Solo admin o responsabile manutenzione');MNX.spOpen()},
+ spOpen(){if(!isR())return;const t=tdy(),q=s=>e_(s);
+  ovl(`<div class="mn-oh"><h2>Simula manutenzioni passate</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div>
+  <div class="muted" style="font-size:13px">Gli impianti scelti risultano manutenuti nel periodo con le procedure previste (ogni procedura alla sua frequenza, giorni lavorativi). Le procedure a evento non sono incluse.</div>
+  <div class="evf"><label>Dal<input type="date" id="spDa" max="${t}" value="${addM(t,-12)}"></label><label>Al<input type="date" id="spA" max="${t}" value="${t}"></label>
+  <label>Eseguite da<select id="spMan"><option value="">Manutentore in turno quel giorno</option>${(PERS()||[]).map(p=>`<option>${q(p)}</option>`).join('')}</select></label></div>
+  <label class="mn-chk"><input type="checkbox" id="spEst"> <span>Includi le procedure con fornitore esterno 🏢</span></label>
+  <div class="row"><b>Impianti</b><button class="btn sm" onclick="document.querySelectorAll('#spTr input').forEach(x=>x.checked=true)">Tutti</button><button class="btn sm" onclick="document.querySelectorAll('#spTr input').forEach(x=>x.checked=false)">Nessuno</button></div>
+  <div id="spTr" style="max-height:340px;overflow:auto;font-size:14px;border:1px solid var(--line,#ddd);border-radius:8px;padding:6px">${spTree()||'<span class="muted">Nessun impianto</span>'}</div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" onclick="MNX.close()">Annulla</button><button class="btn pri" onclick="MNX.spRun()">Simula</button></div>`)},spRun,
+
  // --- eliminazioni dalla pianificazione
  elimina(id){const a=M.att.find(x=>x.id===id);if(!a)return;const p=PA(a),s0=a.ass&&M.ass.find(x=>x.id===a.ass),pp=s0&&P(s0.proc);
   ovl(`<div class="mn-oh"><h2>Eliminare l'attività?</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div><div><b>${e_(p.cod)} · ${e_(p.desc)}</b><div class="muted">${INOME(a)?e_(INOME(a))+' · ':''}${a.due?fd(a.due):'da ripianificare'} · 👤 ${e_(a.man||'senza nome')}</div></div>

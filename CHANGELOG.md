@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.0 — 2026-12-04
+- Ergo Plan: 5 tocchi sul titolo (solo admin o responsabile manutenzione) → «Simula manutenzioni passate»: periodo dal…al…, impianti scelti ad albero; le procedure previste risultano eseguite alla loro frequenza (giorni lavorativi), esecutore scelto o manutentore in turno.
+- Pianificazione automatica, «Un solo fermo per macchina»: nello stesso fermo solo le manutenzioni che scadono entro 15 giorni; le altre vanno in un fermo successivo.
+- Ergo Plan Beta: la simulazione del passato non obbliga più a pianificare il futuro; se si pianifica, i manutentori sono scelti in turno (turni e ferie, stabilimento, zone, max 8 ore) e non compare l'avviso «manutentore non disponibile». Nel menu dei 5 tocchi c'è anche «Simula manutenzioni passate».
+
 ## 3.1.9 — 2026-12-04
 - Tipi componenti: «Elimina tipo» (i componenti si spostano in un altro tipo, che ne riceve le procedure).
 - Zone/categorie: si eliminano anche se hanno sotto-livelli o impianti (passano al livello superiore).

@@ -678,7 +678,7 @@ function apSim(o){const res={vis:[],skip:[],carico:{},pers:[]};const svC=M.cat.f
  imps.forEach(i=>{let it=M.ass.filter(s=>s.imp===i.id&&P(s.proc)&&!P(s.proc)._miss&&!planned(s)).map(s=>({s,p:P(s.proc),due:dueOf(s)})).filter(x=>x.due&&x.due<=o.a&&!(x.s.comp&&(o.excC||[]).includes(i.id+'|'+x.s.comp)));
   it.filter(x=>x.p.est&&!o.est).forEach(x=>res.skip.push({i,p:x.p,why:'fornitore esterno'}));it=it.filter(x=>!x.p.est||o.est);
   it.filter(x=>x.p.tipo==='evento'&&!o.evt).forEach(x=>res.skip.push({i,p:x.p,why:'a evento'}));it=it.filter(x=>x.p.tipo!=='evento'||o.evt);
-  it.sort((a,b)=>a.due<b.due?-1:1);while(it.length){const d0=it[0].due,lim=o.unFermo&&!it[0].p.est?o.a:addD(d0<o.da?o.da:d0,o.tol);const ex=!!it[0].p.est,sel=x=>x.due<=lim&&(!o.unFermo||!!x.p.est===ex);const g=it.filter(sel);it=it.filter(x=>!sel(x));const TMAX=480,ch=[];g.slice().sort((a,b)=>minOf(b.p,o)-minOf(a.p,o)).forEach(x=>{const m=minOf(x.p,o),c=ch.find(c=>c.min+m<=TMAX);if(c){c.it.push(x);c.min+=m}else ch.push({it:[x],min:m})});const sib={};const nF=groups.filter(x=>x.i===i).length;ch.forEach(c=>groups.push({i,nF,pr:prioOf(o,i),it:c.it,due:d0,min:c.min,sib,parti:ch.length}))}});
+  it.sort((a,b)=>a.due<b.due?-1:1);while(it.length){const d0=it[0].due,lim=addD(d0<o.da?o.da:d0,o.unFermo&&!it[0].p.est?Math.max(15,+o.tol||0):o.tol);const ex=!!it[0].p.est,sel=x=>x.due<=lim&&(!o.unFermo||!!x.p.est===ex);const g=it.filter(sel);it=it.filter(x=>!sel(x));const TMAX=480,ch=[];g.slice().sort((a,b)=>minOf(b.p,o)-minOf(a.p,o)).forEach(x=>{const m=minOf(x.p,o),c=ch.find(c=>c.min+m<=TMAX);if(c){c.it.push(x);c.min+=m}else ch.push({it:[x],min:m})});const sib={};const nF=groups.filter(x=>x.i===i).length;ch.forEach(c=>groups.push({i,nF,pr:prioOf(o,i),it:c.it,due:d0,min:c.min,sib,parti:ch.length}))}});
  // prima gli impianti prioritari, poi le zone prioritarie, poi gli altri; a pari priorità la scadenza più vicina
  // equilibrio: giro = n° del fermo sull'impianto; i prioritari possono avere al massimo xPrio passaggi in più degli altri
  const giro=g=>Math.max(0,g.nF-(g.pr<2?Math.max(0,+o.xPrio||0):0));
@@ -739,7 +739,7 @@ function drawAP0(){const o=AP.p;if(AP.step==='res')return drawAPres();
   ${num('maxW','Impianti prioritari fermi max a settimana',0,20,'0 = nessun limite; mai due impianti prioritari fermi lo stesso giorno; vale per impianti e zone prioritarie')}
   ${num('xPrio','Passaggi in più per gli impianti prioritari',0,20,'nel periodo: un impianto non torna una volta in più finché gli altri non hanno avuto il loro passaggio; i prioritari possono averne fino a questo numero in più')}
   ${num('minDef','Durata se la procedura non la indica (min)',5,480)}</div>
-  <label class="mn-chk"><input type="checkbox" ${o.unFermo?'checked':''} onchange="MNX.apSet('unFermo',this.checked)"> Un solo fermo per macchina: tutte le manutenzioni interne del periodo insieme</label>
+  <label class="mn-chk"><input type="checkbox" ${o.unFermo?'checked':''} onchange="MNX.apSet('unFermo',this.checked)"> Un solo fermo per macchina: insieme le manutenzioni interne che scadono entro 15 giorni (le altre in un fermo successivo)</label>
   <label class="mn-chk"><input type="checkbox" ${o.est?'checked':''} onchange="MNX.apSet('est',this.checked)"> Includi gli interventi con fornitore esterno</label>
   <details ${AP.prOpen==='x'?'open':''} ontoggle="MNX.apPr('x',this.open)"><summary style="cursor:pointer">Esclusi dal giro: <b id="apXs">${o.excI.length+o.excC.length?o.excI.length+' impianti, '+o.excC.length+' macchine':'nessuno'}</b></summary>
    <div style="font-size:13px;margin-top:6px"><b>Zone intere</b><div style="columns:2;margin-top:4px">${zoneTree().map(c=>{const L=M.imp.filter(i=>!i.dism&&catDesc(c.id).has(i.cat));const on=L.length&&L.every(i=>o.excI.includes(i.id));return `<label class="mn-chk" style="padding-left:${c.d*16}px"><input type="checkbox" ${on?'checked':''} ${L.length?'':'disabled'} onchange="MNX.apXZ('${c.id}',this.checked)"> ${e_(c.nome)} <span class="muted">(${L.length})</span></label>`}).join('')||'<span class="muted">Nessuna zona definita</span>'}</div></div>
@@ -828,7 +828,53 @@ const APX={
   M.autoP=JSON.parse(JSON.stringify(AP.p));saveM();closeO();mt('Pianificati '+f+' fermi con '+n+' procedure'+(fz?' · '+fz+' fermi scartati: manutentore fuori dalle sue zone, rigenera la proposta':''))},
  car(k,v){MN.car[k]=v;draw()}
 };
-window.MNX={
+// ===== Simula manutenzioni passate (5 tocchi sul titolo; admin o responsabile manutenzione) =====
+const offP=d=>[0,6].includes(new Date(d+'T12:00:00').getDay())||((typeof S!=='undefined'&&S.fest)||[]).includes(d);
+const wkP=d=>{let x=d,g=0;while(g++<30&&offP(x))x=addD(x,1);return x};
+// chi ha eseguito: la persona scelta, altrimenti un manutentore in turno quel giorno (stabilimento giusto), altrimenti uno a caso
+function spMan(i,d,man){if(man)return man;const o=M.autoP||{},svC=M.cat.find(c=>!c.par&&/settimo/i.test(c.nome||'')),sv=!!(svC&&catDesc(svC.id).has(i.cat));
+ const R=EPT.rows().filter(r=>isManR(r)&&r.ep&&!PPof(o,r.ep).off),rn=L=>L[Math.floor(Math.random()*L.length)];
+ const L=R.filter(r=>EPT.work(r,d)&&EPT.sv(r,d)===sv&&canImp(PPof(o,r.ep),i));if(L.length)return rn(L).ep;
+ const L2=R.filter(r=>canImp(PPof(o,r.ep),i));if(L2.length)return rn(L2).ep;const P2=PERS()||[];return P2.length?rn(P2):(me()||'Manutentore')}
+function spTree(){const kids=par=>M.cat.filter(c=>(c.par||null)===(par||null)).sort((a,b)=>a.nome.localeCompare(b.nome));
+ const imps=cid=>M.imp.filter(i=>!i.dism&&(i.cat||null)===(cid||null)).sort((a,b)=>String(a.cod).localeCompare(String(b.cod),'it',{numeric:true}));
+ const imp=i=>`<label class="mn-chk" style="margin:2px 0"><input type="checkbox" data-i="${i.id}"> <span>🔧 <b>${e_(i.cod)}</b> ${e_(i.nome)}</span></label>`;
+ const node=(c,d)=>{const inner=kids(c.id).map(k=>node(k,d+1)).join('')+imps(c.id).map(imp).join('');if(!inner)return'';
+  return `<details ${d<1?'open':''} style="margin-left:${d?14:0}px"><summary style="cursor:pointer;padding:3px 0"><input type="checkbox" data-z="1" onclick="event.stopPropagation()" onchange="this.closest('details').querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=this.checked)"> 📁 ${e_(c.nome)}</summary><div style="margin-left:14px">${inner}</div></details>`};
+ return kids(null).map(c=>node(c,0)).join('')+imps(null).map(imp).join('')}
+async function spRun(){if(!isR())return mt('Solo admin o responsabile manutenzione');if(MN._sp)return;if(!MN.base||!M.proc.length)return mt('Dati non ancora caricati: riprova tra qualche secondo');
+ const v=id=>(document.getElementById(id)||{}).value||'',da=v('spDa'),a=v('spA'),man=v('spMan'),est=!!(document.getElementById('spEst')||{}).checked,t=tdy();
+ if(!da||!a||da>a)return mt('Date non valide');if(a>t)return mt('La data «al» non può essere dopo oggi');
+ const ids=[...document.querySelectorAll('#mnOvl input[data-i]:checked')].map(x=>x.dataset.i);if(!ids.length)return mt('Scegli almeno un impianto');
+ if(!confirm('Registrare come eseguite dal '+fd(da)+' al '+fd(a)+' le manutenzioni previste su '+ids.length+' impianti?'))return;
+ MN._sp=1;mt('Simulazione in corso…');try{await EPT.load().catch(()=>{});
+  const add={},upd=[],drop=new Set(),fI={};let n=0;
+  for(const s of M.ass){if(!ids.includes(s.imp))continue;const p=P(s.proc);if(!p||p._miss||p.tipo==='evento'||!(+p.int)||(p.est&&!est))continue;const i=I(s.imp);if(!i||i.dism)continue;
+   let d=!s.next||s.next<da?da:s.next,last=s.last,next=s.next,g=0,k=0;
+   while(d<=a&&g++<400){const ch=wkP(d);if(ch>a)break;const mn=spMan(i,ch,man);
+    (add[ch.slice(0,4)]=add[ch.slice(0,4)]||[]).push({id:nid('a'),sim:1,vis:null,ass:s.id,imp:s.imp,comp:s.comp||null,proc:s.proc,due:d,man:mn,ok:p.steps.map(()=>true),foto:p.steps.map(()=>[]),note:'Simulata (manutenzioni passate)',chiusa:ch,esec:mn,parziale:0,_imp:i.cod+' '+i.nome,_cat:null,_cmp:CMP(s),_pcod:p.cod,_pdesc:p.desc,_norma:p.norma||'',_steps:p.steps.map(x=>({t:x.t,foto:x.foto}))});
+    last=ch;next=addM(p.tipo==='cal'?d:ch,p.int);d=next;k++;n++;if(!fI[i.id]||fI[i.id]>ch)fI[i.id]=ch}
+   if(k){upd.push({id:s.id,last,next});M.att.forEach(x=>{if(x.ass===s.id&&!x.chiusa&&(!x.due||x.due<=a)&&!(x.ok||[]).some(Boolean))drop.add(x.id)})}}
+  if(!n){MN._sp=0;return mt('Nessuna manutenzione da registrare nel periodo (procedure non ancora scadute o a evento)')}
+  for(const y of Object.keys(add)){const arr=await storico(y,true);if(!arr)throw new Error('storico '+y+' non leggibile');if(JSON.stringify(arr.concat(add[y])).length>900000)throw new Error('lo storico del '+y+' supererebbe 1 MB')}
+  for(const y of Object.keys(add).sort()){H[y].push(...add[y]);await saveYm(y);if(!(M.anni||[]).includes(y))(M.anni=M.anni||[]).push(y)}
+  upd.forEach(u=>{const s=M.ass.find(x=>x.id===u.id);if(s){s.last=u.last;s.next=u.next;s.incompleto=null}});
+  Object.entries(fI).forEach(([id,d])=>{const i=I(id);if(i&&(!i.avviato||i.avviato>d))i.avviato=d});
+  if(drop.size){const vs=new Set(M.att.filter(x=>drop.has(x.id)&&x.vis).map(x=>x.vis));M.att=M.att.filter(x=>!drop.has(x.id));M.vis=M.vis.filter(v=>!vs.has(v.id)||M.att.some(x=>x.vis===v.id))}
+  (M.log=M.log||[]).push({t:new Date().toISOString().slice(0,16).replace('T',' '),chi:me()||'sistema',az:'Simulazione',att:null,imp:null,cod:'',man:null,txt:n+' manutenzioni registrate come eseguite dal '+fd(da)+' al '+fd(a)+' su '+ids.length+' impianti'+(drop.size?' · tolte '+drop.size+' attività aperte':'')});
+  saveM();closeO();mt('✓ '+n+' manutenzioni registrate come eseguite'+(drop.size?' · '+drop.size+' attività aperte tolte':''))}
+ catch(er){mt('Simulazione NON riuscita: '+(er.message||FB.err(er)))}finally{MN._sp=0}}
+window.MNX={tapMenu(){if(!isR())return mt('Solo admin o responsabile manutenzione');MNX.spOpen()},
+ spOpen(){if(!isR())return;const t=tdy(),q=s=>e_(s);
+  ovl(`<div class="mn-oh"><h2>Simula manutenzioni passate</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div>
+  <div class="muted" style="font-size:13px">Gli impianti scelti risultano manutenuti nel periodo con le procedure previste (ogni procedura alla sua frequenza, giorni lavorativi). Le procedure a evento non sono incluse.</div>
+  <div class="evf"><label>Dal<input type="date" id="spDa" max="${t}" value="${addM(t,-12)}"></label><label>Al<input type="date" id="spA" max="${t}" value="${t}"></label>
+  <label>Eseguite da<select id="spMan"><option value="">Manutentore in turno quel giorno</option>${(PERS()||[]).map(p=>`<option>${q(p)}</option>`).join('')}</select></label></div>
+  <label class="mn-chk"><input type="checkbox" id="spEst"> <span>Includi le procedure con fornitore esterno 🏢</span></label>
+  <div class="row"><b>Impianti</b><button class="btn sm" onclick="document.querySelectorAll('#spTr input').forEach(x=>x.checked=true)">Tutti</button><button class="btn sm" onclick="document.querySelectorAll('#spTr input').forEach(x=>x.checked=false)">Nessuno</button></div>
+  <div id="spTr" style="max-height:340px;overflow:auto;font-size:14px;border:1px solid var(--line,#ddd);border-radius:8px;padding:6px">${spTree()||'<span class="muted">Nessun impianto</span>'}</div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" onclick="MNX.close()">Annulla</button><button class="btn pri" onclick="MNX.spRun()">Simula</button></div>`)},spRun,
+
  // --- eliminazioni dalla pianificazione
  elimina(id){const a=M.att.find(x=>x.id===id);if(!a)return;const p=PA(a),s0=a.ass&&M.ass.find(x=>x.id===a.ass),pp=s0&&P(s0.proc);
   ovl(`<div class="mn-oh"><h2>Eliminare l'attività?</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div><div><b>${e_(p.cod)} · ${e_(p.desc)}</b><div class="muted">${INOME(a)?e_(INOME(a))+' · ':''}${a.due?fd(a.due):'da ripianificare'} · 👤 ${e_(a.man||'senza nome')}</div></div>
