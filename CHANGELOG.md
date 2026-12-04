@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.1 — 2026-12-04
+- Ergo Plan Beta: la simulazione solo del passato funziona anche dopo «Torna a Ergo Plan»; nella griglia mese per mese le manutenzioni simulate contano come pianificate e fatte.
+
 ## 3.2.0 — 2026-12-04
 - Ergo Plan: 5 tocchi sul titolo (solo admin o responsabile manutenzione) → «Simula manutenzioni passate»: periodo dal…al…, impianti scelti ad albero; le procedure previste risultano eseguite alla loro frequenza (giorni lavorativi), esecutore scelto o manutentore in turno.
 - Pianificazione automatica, «Un solo fermo per macchina»: nello stesso fermo solo le manutenzioni che scadono entro 15 giorni; le altre vanno in un fermo successivo.
