@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.3.2 — 2026-12-04
+- Importazione Excel: nessuna nota sugli interventi importati (nascosta anche su quelli già importati).
+
 ## 3.3.1 — 2026-12-04
 - Importazione Excel: se la cella Manutentore è vuota, l'esecutore resta vuoto.
 

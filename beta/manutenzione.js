@@ -233,7 +233,7 @@ const detH=a=>{const st=a._steps&&a._steps.length?a._steps:(a.np?[]:(P(a.proc)||
  const r=[a.np?`<div><b>Causale:</b> ${e_(a.caus)} · <b>Ore:</b> ${n(a.ore)} h</div>`:'',a._free&&a._free.desc&&!a.np?`<div>${e_(a._free.desc)}</div>`:'',
  st.length?`<ol style="margin:4px 0 4px 18px;padding:0">${st.map((x,k)=>`<li>${a.ok&&a.ok[k]?'✓':'✗'} ${e_(x.t)}${a.foto&&(a.foto[k]||[]).length?` <span class="muted">(${a.foto[k].length} foto)</span>`:''}</li>`).join('')}</ol>`:'',
  a._mancanti&&a._mancanti.length?`<div style="color:var(--accent)"><b>Mancanti:</b> ${e_(a._mancanti.join(', '))}</div>`:'',
- a.note?`<div><b>${a.np?'Descrizione':'Note'}:</b> ${e_(a.note)}</div>`:'',
+ a.note&&!a.xls?`<div><b>${a.np?'Descrizione':'Note'}:</b> ${e_(a.note)}</div>`:'',
  a.ric&&a.ric.length?`<div><b>Ricambi:</b> ${a.ric.map(x=>e_((x.cod?x.cod+' · ':'')+x.desc+' ×'+n(x.q))).join('; ')}</div>`:'',
  a.oreImp!=null?`<div><b>Ore impianto:</b> ${n(a.oreImp)}${a.oreImpPrec!=null?' (prima '+n(a.oreImpPrec)+')':''}</div>`:'',
  a.oreEl!=null?`<div><b>Ore elemento:</b> ${n(a.oreEl)}</div>`:''].join('');
@@ -407,7 +407,7 @@ const CPCSS='<style>.mn-det .panel,.mn-det .panel *{min-width:0}.mn-det .panel>d
 async function impPage(id){const i=I(id),R=isR();const ys=[...new Set([...(M.anni||[]),tdy().slice(0,4)])];await Promise.all(ys.map(storico));
  const done=ys.flatMap(y=>(H[y]||[]).filter(a=>a.imp===id).map(a=>({...a,_y:y}))).sort((a,b)=>a.chiusa<b.chiusa?1:-1);
  const ass=i.dism?[]:M.ass.filter(a=>a.imp===id),st=impStatus(id);
- const note=[...M.att.filter(a=>a.imp===id&&a.note).map(a=>({d:a.due,chi:a.man,t:a.note,p:PA(a)?.cod,c:CMP(a),aperta:1})),...done.filter(a=>a.note).map(a=>({d:a.chiusa,chi:a.esec,t:a.note,p:a._pcod,c:a._cmp}))].sort((a,b)=>a.d<b.d?1:-1);
+ const note=[...M.att.filter(a=>a.imp===id&&a.note).map(a=>({d:a.due,chi:a.man,t:a.note,p:PA(a)?.cod,c:CMP(a),aperta:1})),...done.filter(a=>a.note&&!a.xls).map(a=>({d:a.chiusa,chi:a.esec,t:a.note,p:a._pcod,c:a._cmp}))].sort((a,b)=>a.d<b.d?1:-1);
  const ric=M.ric.filter(r=>r.imp===id&&isSeg(r)&&!r.arch).sort((a,b)=>a.data<b.data?1:-1);
  return CPCSS+`<div class="mn-oh" style="margin-bottom:14px"><div><button class="btn sm" onclick="MNX.impBack()">‹ Tutti gli impianti</button><h2 style="margin-top:8px">${e_(i.cod)} · ${e_(i.nome)}</h2><div class="muted">${i.desc?e_(i.desc)+'<br>':''}${i.cat?e_(catPath(i.cat))+' · ':''}${e_(i.cli||'')} · ${(i.comps||[]).map(c=>e_(c.sigla)+(c.ore!=null?' ('+c.ore+' h)':'')).join(', ')||'nessun componente'}${i.oreImp!=null?' · ore impianto <b>'+i.oreImp+'</b>'+(i.oreImpD?' al '+fd(i.oreImpD):''):''}</div></div>
  <div class="row">${i.dism?(R?`<button class="btn pri" onclick="MNX.ripristina('${id}')">Ripristina impianto</button>`:''):`<button class="btn" onclick="MNX.np('${id}')">+ Intervento non programmato</button>${R?`<button class="btn" onclick="MNX.config('${id}')">Configura</button><button class="btn pri" onclick="MNX.plan('${id}')">Pianifica manutenzione</button>`:''}`}</div></div>${i.dism?`<div class="mn-info" style="margin-bottom:14px"><b>Impianto dismesso il ${fd(i.dism)}</b><div style="font-size:13px">Nessuna manutenzione viene più proposta. Restano visibili le manutenzioni fatte.</div></div>`:''}
@@ -882,7 +882,7 @@ async function mxImp(f){if(!isR())return mt('Solo admin o responsabile manutenzi
   if(!s){err.push('riga '+(k+2)+': ID non trovato');return}if(s.last){err.push('riga '+(k+2)+': già eseguita in Ergo Plan');return}
   if(ds.includes('X')){err.push('riga '+(k+2)+': data non valida');return}if(ds.some(d=>d>t)){err.push('riga '+(k+2)+': data futura');return}
   const p=P(s.proc),i=I(s.imp);if(!p||!i)return;const L=[...new Set(ds)].sort();const mn=String(r.Manutentore||'').trim()||null;
-  L.forEach(ch=>{(add[ch.slice(0,4)]=add[ch.slice(0,4)]||[]).push({id:nid('a'),xls:1,vis:null,ass:s.id,imp:s.imp,comp:s.comp||null,proc:s.proc,due:ch,man:mn,ok:p.steps.map(()=>true),foto:p.steps.map(()=>[]),note:'Registrata da Excel (manutenzione già eseguita)',chiusa:ch,esec:mn||'',parziale:0,_imp:i.cod+' '+i.nome,_cat:null,_cmp:CMP(s),_pcod:p.cod,_pdesc:p.desc,_norma:p.norma||'',_steps:p.steps.map(x=>({t:x.t,foto:x.foto}))});n++});
+  L.forEach(ch=>{(add[ch.slice(0,4)]=add[ch.slice(0,4)]||[]).push({id:nid('a'),xls:1,vis:null,ass:s.id,imp:s.imp,comp:s.comp||null,proc:s.proc,due:ch,man:mn,ok:p.steps.map(()=>true),foto:p.steps.map(()=>[]),note:'',chiusa:ch,esec:mn||'',parziale:0,_imp:i.cod+' '+i.nome,_cat:null,_cmp:CMP(s),_pcod:p.cod,_pdesc:p.desc,_norma:p.norma||'',_steps:p.steps.map(x=>({t:x.t,foto:x.foto}))});n++});
   const last=L[L.length-1];upd.push({id:s.id,last,next:p.tipo==='evento'?s.next:addM(last,p.int),evt:p.tipo==='evento'?false:s.evt,first:L[0]})});
  if(!n)return mt('Nessuna data da importare'+(err.length?' · '+err.length+' righe scartate':''));
  if(!confirm('Importare '+n+' manutenzioni eseguite su '+upd.length+' procedure?'+(err.length?'\n\nScartate '+err.length+' righe:\n'+err.slice(0,12).join('\n'):'')+'\n\nLe scadenze vengono ricalcolate; le attività non iniziate pianificate prima della nuova scadenza vengono tolte (ripianificale con «Pianificazione automatica»).'))return;
@@ -1328,7 +1328,7 @@ window.MNX={betaMenu(){if(!isR())return mt('Solo il responsabile manutenzione');
   saveM();closeO();mt(msg)},
  pdfOpen(){const a=M.att.find(x=>x.id===MN.ex),p=PA(a),i=IA(a);pdf(a,p,a.imp?i.cod+' '+i.nome+(i.cli?' ('+i.cli+')':''):'—',CMP(a))},
  async pdf(y,id){const a=(await storico(y)).find(x=>x.id===id);if(!a)return;const p={cod:a._pcod,desc:a._pdesc,norma:a._norma,steps:a._steps||P(a.proc)?.steps||[],_d:a._free?.desc};const i=I(a.imp);pdf(a,p,a._imp+(i&&i.cli?' ('+i.cli+')':''),a._cmp)},
- xls(){if(!window.XLSX)return mt('Excel non disponibile');const rows=(MN._sto||[]).map(a=>({Data:fd(a.chiusa),Impianto:a._imp,Cliente:I(a.imp)?.cli||'',Componente:a._cmp,Procedura:a._pcod,Descrizione:a._pdesc,'Eseguita da':a.esec,'Passi confermati':a.ok.filter(Boolean).length+'/'+a.ok.length,Foto:a.foto.flat().length,Note:a.note}));
+ xls(){if(!window.XLSX)return mt('Excel non disponibile');const rows=(MN._sto||[]).map(a=>({Data:fd(a.chiusa),Impianto:a._imp,Cliente:I(a.imp)?.cli||'',Componente:a._cmp,Procedura:a._pcod,Descrizione:a._pdesc,'Eseguita da':a.esec,'Passi confermati':a.ok.filter(Boolean).length+'/'+a.ok.length,Foto:a.foto.flat().length,Note:a.xls?'':a.note}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Interventi '+MN.anno);XLSX.writeFile(wb,'Manutenzioni_'+MN.anno+'.xlsx')}
 };
 Object.assign(window.MNX,APX);
