@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.6 — 2026-12-04
+- Manutenzione: dai turni sincronizzati si considerano solo i manutentori, escluso il reparto Manutenzione stampi.
+
 ## 3.2.5 — 2026-12-04
 - Scheda impianto: titolo in evidenza con la data sotto («effettuata il …»); anche le segnalazioni chiuse in forma compatta.
 

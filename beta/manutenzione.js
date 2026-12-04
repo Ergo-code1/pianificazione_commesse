@@ -665,7 +665,7 @@ const PPof=(o,ep)=>{const x=(o.pp||{})[ep]||{};return{pm:x.pm!=null?x.pm:o.pm,pr
 const canImp=(q,i)=>!q.zone.length||q.zone.some(z=>catDesc(z).has(i.cat));
 const zTop=z=>z.filter(id=>{const c=CAT(id);return c&&!(c.par&&z.includes(c.par))});
 const zoneTxt=q=>!q.zone.length?'Tutti':zTop(q.zone).map(z=>catPath(z)).filter(Boolean).join(', ')||'Tutti';
-const isManR=r=>/manutenz/i.test(r.rep||'');
+const isManR=r=>/manutenz/i.test(r.rep||'')&&!/stamp/i.test(r.rep||'');
 const repRows=o=>EPT.rows().filter(r=>isManR(r)&&(!o.rep||r.rep===o.rep)&&r.ep);
 const minOf=(p,o)=>+p.min||(o||M.autoP||{}).minDef||30;
 // --- simulazione: non scrive nulla ---
