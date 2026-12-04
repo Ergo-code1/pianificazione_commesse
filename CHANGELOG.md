@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.3 — 2026-12-04
+- Dopo l'esecuzione la procedura si riscadenzia e resta da pianificare: compare in «Prossime scadenze» (90 giorni) con la data consigliata; «Pianifica» apre su quella data, da spostare e assegnare.
+- Ritardo: una procedura (e il suo impianto) è «In ritardo» solo se la scadenza è superata da oltre 1 mese; prima è «Scaduta».
+
 ## 3.3.2 — 2026-12-04
 - Importazione Excel: nessuna nota sugli interventi importati (nascosta anche su quelli già importati).
 
