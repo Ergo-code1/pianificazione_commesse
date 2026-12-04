@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.3.4 — 2026-12-04
+- Calendario manutenzione: le scadenze da pianificare (prossimi 90 giorni) compaiono in arancio tratteggiato sulla data consigliata; trascinandole su un giorno si pianificano e si apre l'assegnazione del manutentore.
+
 ## 3.3.3 — 2026-12-04
 - Dopo l'esecuzione la procedura si riscadenzia e resta da pianificare: compare in «Prossime scadenze» (90 giorni) con la data consigliata; «Pianifica» apre su quella data, da spostare e assegnare.
 - Ritardo: una procedura (e il suo impianto) è «In ritardo» solo se la scadenza è superata da oltre 1 mese; prima è «Scaduta».
