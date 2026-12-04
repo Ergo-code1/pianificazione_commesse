@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.8 — 2026-12-04
+- Manutenzione: «Excel mai fatte» (responsabile/admin) scarica le procedure mai eseguite con 5 colonne data; reimportando il file le date vanno nello storico, le scadenze si ricalcolano e la Pianificazione automatica pianifica le prossime.
+
 ## 3.2.7 — 2026-12-04
 - Attività assegnate: impianti chiusi a tendina; un tocco apre le procedure da fare.
 
