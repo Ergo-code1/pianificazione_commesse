@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.4 — 2026-12-04
+- Scheda impianto compatta: righe contenute nella colonna, descrizione su massimo 2 righe con data visibile.
+
 ## 3.2.3 — 2026-12-04
 - Scheda impianto: procedure (da fare, pianificate, fatte) in forma compatta su una riga; si aprono con un tocco.
 
