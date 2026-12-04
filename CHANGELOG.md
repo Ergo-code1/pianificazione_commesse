@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.3.0 — 2026-12-04
+- Esportazione Excel: colonna «Manutentore» con elenco a tendina dei manutentori (al posto di «Fornitore esterno»); all'importazione diventa l'esecutore degli interventi.
+
 ## 3.2.9 — 2026-12-04
 - Manutenzione: pulsanti «Esportazione Excel» e «Importazione Excel» (manutenzioni mai fatte, fino a 5 date).
 

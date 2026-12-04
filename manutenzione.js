@@ -881,8 +881,8 @@ async function mxImp(f){if(!isR())return mt('Solo admin o responsabile manutenzi
  rows.forEach((r,k)=>{const s=M.ass.find(x=>x.id===String(r.ID||'').trim());const ds=MX_D.map(c=>mxDate(r[c])).filter(Boolean);if(!ds.length)return;
   if(!s){err.push('riga '+(k+2)+': ID non trovato');return}if(s.last){err.push('riga '+(k+2)+': già eseguita in Ergo Plan');return}
   if(ds.includes('X')){err.push('riga '+(k+2)+': data non valida');return}if(ds.some(d=>d>t)){err.push('riga '+(k+2)+': data futura');return}
-  const p=P(s.proc),i=I(s.imp);if(!p||!i)return;const L=[...new Set(ds)].sort();
-  L.forEach(ch=>{(add[ch.slice(0,4)]=add[ch.slice(0,4)]||[]).push({id:nid('a'),xls:1,vis:null,ass:s.id,imp:s.imp,comp:s.comp||null,proc:s.proc,due:ch,man:null,ok:p.steps.map(()=>true),foto:p.steps.map(()=>[]),note:'Registrata da Excel (manutenzione già eseguita)',chiusa:ch,esec:'Da Excel',parziale:0,_imp:i.cod+' '+i.nome,_cat:null,_cmp:CMP(s),_pcod:p.cod,_pdesc:p.desc,_norma:p.norma||'',_steps:p.steps.map(x=>({t:x.t,foto:x.foto}))});n++});
+  const p=P(s.proc),i=I(s.imp);if(!p||!i)return;const L=[...new Set(ds)].sort();const mn=String(r.Manutentore||'').trim()||null;
+  L.forEach(ch=>{(add[ch.slice(0,4)]=add[ch.slice(0,4)]||[]).push({id:nid('a'),xls:1,vis:null,ass:s.id,imp:s.imp,comp:s.comp||null,proc:s.proc,due:ch,man:mn,ok:p.steps.map(()=>true),foto:p.steps.map(()=>[]),note:'Registrata da Excel (manutenzione già eseguita)',chiusa:ch,esec:mn||'Da Excel',parziale:0,_imp:i.cod+' '+i.nome,_cat:null,_cmp:CMP(s),_pcod:p.cod,_pdesc:p.desc,_norma:p.norma||'',_steps:p.steps.map(x=>({t:x.t,foto:x.foto}))});n++});
   const last=L[L.length-1];upd.push({id:s.id,last,next:p.tipo==='evento'?s.next:addM(last,p.int),evt:p.tipo==='evento'?false:s.evt,first:L[0]})});
  if(!n)return mt('Nessuna data da importare'+(err.length?' · '+err.length+' righe scartate':''));
  if(!confirm('Importare '+n+' manutenzioni eseguite su '+upd.length+' procedure?'+(err.length?'\n\nScartate '+err.length+' righe:\n'+err.slice(0,12).join('\n'):'')+'\n\nLe scadenze vengono ricalcolate; le attività non iniziate pianificate prima della nuova scadenza vengono tolte (ripianificale con «Pianificazione automatica»).'))return;
@@ -899,10 +899,17 @@ window.MNX={mxOpen(){if(!isR())return mt('Solo admin o responsabile manutenzione
   ovl(`<div class="mn-oh"><h2>Esportazione / Importazione Excel</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div>
   <div class="muted" style="font-size:13px">1) Scarica l'elenco delle ${n} procedure mai eseguite. 2) Compila fino a 5 date di manutenzione già fatte (Data 1…Data 5, gg/mm/aaaa; le vuote si ignorano; non modificare la colonna ID). 3) Importa il file: le date vanno nello storico, le scadenze si ricalcolano e la Pianificazione automatica pianifica le prossime.</div>
   <div class="row" style="justify-content:flex-end"><button class="btn" onclick="MNX.mxXls()">⇩ Scarica Excel</button><label class="btn pri" style="cursor:pointer">⇧ Importa Excel compilato<input type="file" accept=".xlsx,.xls" hidden onchange="this.files[0]&&MNX.mxImp(this.files[0]);this.value=''"></label></div>`)},
- mxXls(){if(!isR())return mt('Solo admin o responsabile manutenzione');if(!window.XLSX)return mt('Excel non disponibile');const L=mxRows().map(s=>{const p=P(s.proc),i=I(s.imp),o={ID:s.id,Zona:catPath(i.cat)||'',Impianto:i.cod,'Nome impianto':i.nome,Componente:CMP(s),Procedura:p.cod,Descrizione:p.desc,Frequenza:p.tipo==='evento'?'a evento':p.int+' mesi','Fornitore esterno':p.est?'sì':''};MX_D.forEach(c=>o[c]='');return o})
+ async mxXls(){if(!isR())return mt('Solo admin o responsabile manutenzione');
+  if(!window.ExcelJS){try{await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}catch(e){return mt('Excel non disponibile')}}
+  const L=mxRows().map(s=>{const p=P(s.proc),i=I(s.imp);return{ID:s.id,Zona:catPath(i.cat)||'',Impianto:i.cod,'Nome impianto':i.nome,Componente:CMP(s),Procedura:p.cod,Descrizione:p.desc,Frequenza:p.tipo==='evento'?'a evento':p.int+' mesi'}})
   .sort((a,b)=>(a.Zona+a.Impianto).localeCompare(b.Zona+b.Impianto,'it',{numeric:true})||String(a.Procedura).localeCompare(String(b.Procedura)));
-  if(!L.length)return mt('Nessuna manutenzione mai fatta');const ws=XLSX.utils.json_to_sheet(L);ws['!cols']=[{hidden:true},{wch:28},{wch:10},{wch:28},{wch:14},{wch:10},{wch:40},{wch:10},{wch:9},...MX_D.map(()=>({wch:12}))];
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Mai fatte');XLSX.writeFile(wb,'Manutenzioni_mai_fatte_'+tdy()+'.xlsx')},mxImp,
+  if(!L.length)return mt('Nessuna manutenzione mai fatta');
+  const man=[...new Set(PERS()||[])].sort(),wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Mai fatte'),el=wb.addWorksheet('Manutentori');el.state='hidden';man.forEach((m,k)=>el.getCell('A'+(k+1)).value=m);
+  const H=['ID','Zona','Impianto','Nome impianto','Componente','Procedura','Descrizione','Frequenza','Manutentore',...MX_D],W=[8,28,10,28,14,10,40,10,18,12,12,12,12,12];
+  ws.columns=H.map((h,k)=>({header:h,key:h,width:W[k]}));ws.getColumn(1).hidden=true;ws.getRow(1).font={bold:true};ws.views=[{state:'frozen',ySplit:1}];
+  L.forEach(o=>ws.addRow(o));const f='Manutentori!$A$1:$A$'+Math.max(1,man.length);
+  for(let r=2;r<=L.length+1;r++){if(man.length)ws.getCell(r,9).dataValidation={type:'list',allowBlank:true,formulae:[f]};for(let c=10;c<=14;c++){const x=ws.getCell(r,c);x.numFmt='dd/mm/yyyy';x.dataValidation={type:'date',operator:'greaterThan',allowBlank:true,formulae:[new Date(2000,0,1)]}}}
+  const b=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Manutenzioni_mai_fatte_'+tdy()+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},mxImp,
  tapMenu(){if(!isR())return mt('Solo admin o responsabile manutenzione');MNX.spOpen()},
  spOpen(){if(!isR())return;const t=tdy(),q=s=>e_(s);
   ovl(`<div class="mn-oh"><h2>Simula manutenzioni passate</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div>
