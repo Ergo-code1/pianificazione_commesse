@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.7 — 2026-12-10
+- Scheda impianto: la segnalazione chiusa in attività non compare più due volte nelle «Fatte».
+- Intervento non programmato: il responsabile sceglie «Eseguito da»; può eliminare l'intervento (✕ nelle Fatte o «Elimina intervento» in modifica). Se veniva da una segnalazione, la segnalazione torna aperta.
+
 ## 3.3.6 — 2026-12-10
 - Segnalazioni: pulsante «✓ Chiudi → attività» (responsabile, incaricato o autore). Apre l'intervento non programmato già compilato (impianto, elemento, descrizione, ricambio); al salvataggio l'attività va nello storico e la segnalazione viene archiviata e collegata.
 
