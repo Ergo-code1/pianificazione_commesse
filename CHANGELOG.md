@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.3.6 — 2026-12-10
+- Segnalazioni: pulsante «✓ Chiudi → attività» (responsabile, incaricato o autore). Apre l'intervento non programmato già compilato (impianto, elemento, descrizione, ricambio); al salvataggio l'attività va nello storico e la segnalazione viene archiviata e collegata.
+
 ## 3.3.5 — 2026-12-04
 - Scheda impianto: «Guasto / in riparazione» sospende le manutenzioni (tolte le attività non iniziate); «Impianto agibile» le fa ripartire facendo slittare le scadenze dei giorni di fermo. I fermi restano registrati nella scheda.
 
