@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.8 — 2026-12-10
+- Scheda impianto: filtri «Manutenzioni» (tutte / programmate / non programmate) e «Tipo componente».
+- Nuova pagina «Pareto guasti» (Manutenzione): interventi non programmati per tipo componente, zona e periodo; Pareto per macchina, elemento, causale, descrizione, parole ricorrenti e ricambi, a numero o a ore.
+
 ## 3.3.7 — 2026-12-10
 - Scheda impianto: la segnalazione chiusa in attività non compare più due volte nelle «Fatte».
 - Intervento non programmato: il responsabile sceglie «Eseguito da»; può eliminare l'intervento (✕ nelle Fatte o «Elimina intervento» in modifica). Se veniva da una segnalazione, la segnalazione torna aperta.
