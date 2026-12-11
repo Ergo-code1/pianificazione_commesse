@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.4.4 — 2026-12-11
+- Pareto guasti: tolto il grafico «Per intervento (descrizione)».
+
+## 3.4.3 — 2026-12-11
+- Pareto guasti: spunte su ogni voce (tipo componente, zona, macchine, elementi, causali, descrizioni, parole, ricambi). Le statistiche contano solo le voci spuntate; tipo componente e zona valgono per tutti i grafici. Pulsanti Tutte / Nessuna e «Rimetti tutte le spunte».
+
+## 3.4.2 — 2026-12-11
+- Attività assegnate: due pulsanti in cima, «🏭 Cambi produzione» (righe del piano, Risorsa = linea) e «👥 Attività comuni» (attività messe in comune, le fa il primo libero).
+
+## 3.4.1 — 2026-12-11
+- Attività comuni: accanto a «Prendi in carico» si può assegnare un nome; filtro Tutte / Cambi produzione / Attività varie.
+- Qualsiasi attività (anche pianificata) può essere messa nelle attività comuni con «👥 In comuni»: la fa il primo libero.
+- Cambi produzione: Risorsa a 4 cifre (0007), quantità con separatore delle migliaia.
+
+## 3.4.0 — 2026-12-11
+- Segnalazioni: il ricambio necessario ha la destinazione «Per chiudere l'intervento» o «Per magazzino». Per magazzino: quando è segnato acquistato si archivia da solo e nella scheda impianto compare come «Ricambio acquistato». Per l'intervento: dopo l'acquisto resta aperto come attività da completare.
+- Nuova sezione «Cambi produzione» (Manutenzione): caricamento del piano da Excel (stessa tabella del file, Risorsa in rosso = evidenziata), con scelta «Metti in coda» o «Sovrascrivi» se c'è già un piano; colonna «Esegue». Ogni riga è un'attività comune.
+- Attività assegnate: in cima il pulsante «Attività comuni» con «Prendi in carico»; chi la prende la chiude con «✓ Chiudi» (o la rilascia).
+
 ## 3.3.9 — 2026-12-11
 - Scheda impianto: «Assegna a» sulle procedure da fare (il manutentore viene usato alla pianificazione) e scelta del manutentore sulle attività pianificate.
 - Pianificazione: il filtro Zona usa l'albero zone › sottozone come nelle altre pagine.
