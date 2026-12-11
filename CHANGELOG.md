@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.9 — 2026-12-11
+- Scheda impianto: «Assegna a» sulle procedure da fare (il manutentore viene usato alla pianificazione) e scelta del manutentore sulle attività pianificate.
+- Pianificazione: il filtro Zona usa l'albero zone › sottozone come nelle altre pagine.
+
 ## 3.3.8 — 2026-12-10
 - Scheda impianto: filtri «Manutenzioni» (tutte / programmate / non programmate) e «Tipo componente».
 - Nuova pagina «Pareto guasti» (Manutenzione): interventi non programmati per tipo componente, zona e periodo; Pareto per macchina, elemento, causale, descrizione, parole ricorrenti e ricambi, a numero o a ore.
