@@ -214,7 +214,7 @@ aside .av{background:rgb(255 255 255/.12);color:var(--hi)}
 .gnr{display:flex;gap:6px;align-items:center;min-width:0}.gnr .cn,.gnr .muted{display:block}.gsumn .cn{font-weight:700;color:var(--accent)}
 .garr{display:flex;gap:2px;flex:none}.garr button{width:20px;height:20px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--muted);font-size:11px;cursor:pointer}.garr button:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}.garr button:disabled{opacity:.3;cursor:default}
 tr.csum td{background:var(--soft)}tr.csum input[data-f="nome"]{font-weight:700}tr.csum input:disabled,tr.csum select:disabled{color:var(--muted)}
-.perm{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px}.perm label{display:flex;gap:5px;align-items:center;color:var(--fg)}
+.perm{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px;margin-top:6px;font-size:13px;align-items:start}.perm label{display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:left;color:var(--fg);line-height:1.25}.perm label input{flex:0 0 auto;margin:0}.perm>.muted,.perm .psub{grid-column:1/-1;font-size:12px;font-weight:600;margin-top:4px}
 @media(max-width:640px){.garr button{width:18px;height:18px}}
 .seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}.seg button{border:0;background:transparent;padding:5px 12px;border-radius:7px;cursor:pointer;font-weight:600;color:var(--muted)}.seg button[aria-pressed="true"]{background:var(--ink);color:var(--hi)}
 .gl{margin-bottom:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -436,7 +436,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.4.4';
+const VERSIONE='3.4.7';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -493,6 +493,7 @@ function statoPill(a){
 
 const SEZ=[['commesse','Commesse'],['persone','Attività assegnate'],['gantt','Gantt'],['ore','Ore'],['eventi','Eventi'],['master','Masterplan'],['manut','Pianificazione manutenzioni'],['mcar','Carico persone'],['mpers','Attività manutenzione'],['mimp','Impianti'],['mric','Segnalazioni'],['msto','Storico manutenzioni'],['mpar','Pareto non programmati'],['mcp','Cambi produzione']];
 const SEZL=Object.fromEntries(SEZ);
+const SEZG=(l=SEZ)=>[['Ingegneria',l.filter(([k])=>!SEZ_MAN.includes(k))],['Manutenzione',l.filter(([k])=>SEZ_MAN.includes(k))]].filter(x=>x[1].length);
 const SEZ_ING=['commesse','persone','gantt','ore','eventi'],SEZ_MAN=['manut','mcar','mpers','mimp','mric','msto','mpar','mcp'];
 const repSez=e=>{const r=((S.repSez&&S.repSez[e])||(/manut/i.test(e||'')?SEZ_MAN:SEZ_ING)).filter(k=>k!=='mlog');const i=r.indexOf('manut');if(i>=0&&!r.includes('mcar'))r.splice(i+1,0,'mcar');if(i>=0&&!r.includes('mpar'))r.push('mpar');if(i>=0&&!r.includes('mcp'))r.push('mcp');return r};
 const SHORT={mpar:'Pareto guasti',manut:'Pianificazione',mcar:'Carico persone',mpers:'Attività assegnate',msto:'Storico',mlog:'Registro'};
@@ -838,8 +839,9 @@ function permHtml(u){const x=S.utenti[u];if(!x)return'';if(!isAdm_()&&(x.nome===
  const own=repSez(pEnte(x.nome)),other=SEZ.filter(([k])=>!own.includes(k)),nV=other.filter(([k])=>(p.vis||{})[k]).length;
  return`<div class="pgrp"><b>Responsabile anche dei reparti</b><div class="perm">${S.enti.filter(e=>e!==pEnte(x.nome)).map(e=>`<label><input type="checkbox" data-respof="${esc(u)}|${esc(e)}" ${(p.respOf||{})[e]?'checked':''}> ${esc(e)}</label>`).join('')||'<span class="muted">nessun altro reparto</span>'}</div><div class="perm">${cb('manut','Impostazioni della manutenzione (impianti, procedure)')}</div></div>
  <div class="pgrp"><b>Può</b><div class="perm">${cb('add','aggiungere attività a tutti')}${cb('edit','modificare ed eliminare attività')}${cb('commesse','creare commesse')}</div></div>
+ <div class="pgrp"><b>Richiesta intervento · pianificatore · ospite</b><div class="muted" style="font-size:12px">Vede solo le pagine spuntate ma in manutenzione può solo inserire richieste di intervento (ricordati di dargli «Segnalazioni» in «Vede anche»).</div><div class="perm">${cb('rich','Solo richiesta intervento')}${cb('pianif','Pianificatore: aggiunge e modifica i cambi produzione')}${cb('ospite','Ospite: non compare nelle assegnazioni dei lavori')}</div></div>
  <details class="pgrp" ${dk(x.nome+'|af')}><summary><b>Può aggiungere attività anche a</b> <span class="muted">${nAf?nAf+' persone':'nessuno'}</span></summary><div class="perm pcols">${af.map(n=>`<label><input type="checkbox" data-addfor="${esc(u)}|${esc(n)}" ${(p.addFor||{})[n]?'checked':''}> ${esc(n)}</label>`).join('')}</div></details>
- <details class="pgrp" ${dk(x.nome+'|vis')}><summary><b>Vede anche</b> <span class="muted">${nV?nV+' sezioni di altri reparti':'solo il suo reparto'}</span></summary><div class="perm">${other.map(([k,l])=>`<label><input type="checkbox" data-vis="${esc(u)}|${k}" ${(p.vis||{})[k]?'checked':''}> ${l}</label>`).join('')}</div></details>`}
+ <details class="pgrp" ${dk(x.nome+'|vis')}><summary><b>Vede anche</b> <span class="muted">${nV?nV+' sezioni di altri reparti':'solo il suo reparto'}</span></summary><div class="perm">${SEZG(other).map(([g,L])=>`<span class="muted psub">${g}</span>`+L.map(([k,l])=>`<label><input type="checkbox" data-vis="${esc(u)}|${k}" ${(p.vis||{})[k]?'checked':''}> ${l}</label>`).join('')).join('')}</div></details>`}
 const pfOk=p=>{const PF=S.pf||{};const e=pEnte(p);return(!PF.e||(PF.e==='__no'?!e:e===PF.e))&&(!PF.q||p.toLowerCase().includes(PF.q.toLowerCase()))};
 const OPEN=new Set();const dk=k=>`data-pk="${esc(k)}" ${OPEN.has(k)?'open':''} ontoggle="this.open?OPEN.add(this.dataset.pk):OPEN.delete(this.dataset.pk)"`;
 function pBox(p,e,A){const i=(S.pInfo||{})[p]||{},ar=pArea(p);
@@ -852,7 +854,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
  if(t&&t.dataset&&t.dataset.addfor){const [u,n]=t.dataset.addfor.split('|');const x=S.utenti[u];if(!x)return;const pm=x.perm||(x.perm={});const h=pm.addFor||(pm.addFor={});if(t.checked)h[n]=true;else delete h[n];render()}
  if(t&&t.dataset&&t.dataset.vis){const [u,k]=t.dataset.vis.split('|');const x=S.utenti[u];if(!x)return;const pm=x.perm||(x.perm={});const h=pm.vis||(pm.vis={});if(t.checked)h[k]=true;else delete h[k];render()}
  if(t&&t.dataset&&t.dataset.area){const p=t.dataset.area;S.pInfo=S.pInfo||{};(S.pInfo[p]=S.pInfo[p]||{}).area=t.value;render()}});
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.perm){const [u,k]=t.dataset.perm.split('|');if(!S.utenti[u])return;(S.utenti[u].perm||(S.utenti[u].perm={}))[k]=t.checked;render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.perm){const [u,k]=t.dataset.perm.split('|');if(!S.utenti[u])return;(S.utenti[u].perm||(S.utenti[u].perm={}))[k]=t.checked;if(k==='ospite'){const n=S.utenti[u].nome;S.pInfo=S.pInfo||{};const pi=S.pInfo[n]||(S.pInfo[n]={});if(t.checked)pi.ospite=true;else delete pi.ospite}render()}});
 function toastP(t){if(typeof toast==='function')return toast(t);let el=document.getElementById('toastP');if(!el){el=document.createElement('div');el.id='toastP';el.className='toastp';document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3000)}
 
 function visAtt(c,P){P=P||S.gPer||'tutte';if(P==='tutte')return c.att;const A=c.att,keep=new Set();
@@ -1108,7 +1110,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
   `<div class="row">${e?`<button class="btn sm" data-rs="${esc(e[0])}">Reimposta password</button><button class="btn sm" data-ra="${esc(e[0])}">Togli accesso</button>`:`<button class="btn sm pri" data-mk="${esc(p)}">Crea accesso</button>`}<button class="btn sm" data-ask="${esc(p)}">Rimuovi</button></div>`}</div>`}).join('')}
  </div>
  ${A?`<h2 style="margin:22px 0 4px" id="entiSec">Enti / reparti</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Ogni reparto è un ambiente a sé: scegli qui sotto le sezioni che ha. Ogni persona appartiene a un reparto e vede solo quello. Il responsabile di ente aggiunge e modifica le attività del suo ente. Le attività senza ente le vede solo l'amministratore.</div><div class="stack">
- ${S.enti.map((v,i)=>`<div class="irow rrow2" style="flex-wrap:wrap"><span class="av">${i+1}</span><input data-enn="${i}" value="${esc(v)}" aria-label="Nome ente"><div class="perm" style="grid-column:1/-1;flex-basis:100%"><span class="muted">Sezioni del reparto:</span>${SEZ.map(([k,l])=>`<label><input type="checkbox" data-rsz="${esc(v)}|${k}" ${repSez(v).includes(k)?'checked':''}> ${l}</label>`).join('')}</div>${S.delE===i?`<div class="row"><button class="btn sm pri" data-endel="${i}">Conferma</button><button class="btn sm" data-enno>Annulla</button></div>`:`<div class="row"><span class="muted" style="font-size:12px">${(n=>n===1?"1 persona":n+" persone")(S.persone.filter(p=>pEnte(p)===v).length)}</span><button class="btn sm" data-enask="${i}">Elimina</button></div>`}</div>`).join('')}
+ ${S.enti.map((v,i)=>`<div class="irow rrow2" style="flex-wrap:wrap"><span class="av">${i+1}</span><input data-enn="${i}" value="${esc(v)}" aria-label="Nome ente"><div class="perm" style="grid-column:1/-1;flex-basis:100%"><span class="muted">Sezioni del reparto</span>${SEZG().map(([g,L])=>`<span class="muted psub">${g}</span>`+L.map(([k,l])=>`<label><input type="checkbox" data-rsz="${esc(v)}|${k}" ${repSez(v).includes(k)?'checked':''}> ${l}</label>`).join('')).join('')}</div>${S.delE===i?`<div class="row"><button class="btn sm pri" data-endel="${i}">Conferma</button><button class="btn sm" data-enno>Annulla</button></div>`:`<div class="row"><span class="muted" style="font-size:12px">${(n=>n===1?"1 persona":n+" persone")(S.persone.filter(p=>pEnte(p)===v).length)}</span><button class="btn sm" data-enask="${i}">Elimina</button></div>`}</div>`).join('')}
  <div class="row"><input id="enNew" placeholder="Nuovo ente (es. Officina)" style="flex:1"><button class="btn pri" id="enAdd">Aggiungi ente</button></div></div>
  <h2 style="margin:22px 0 4px">Ruoli responsabili</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Le voci compaiono in ogni commessa.</div><div class="stack">
  ${S.ruoli.map((r,i)=>`<div class="irow rrow2"><span class="av">${i+1}</span><input data-rn="${i}" value="${esc(r)}" aria-label="Nome ruolo">${S.delR===i?`<div class="row"><button class="btn sm pri" data-rdel="${i}">Conferma</button><button class="btn sm" data-rno>Annulla</button></div>`:`<button class="btn sm" data-rask="${i}">Elimina</button>`}</div>`).join('')}
@@ -1170,7 +1172,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 }
 </script>
 <script>window.epTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.tapMenu&&MNX.tapMenu()}}})();</script>
-<script src="manutenzione.js?v=3.4.4"></script>
+<script src="manutenzione.js?v=3.4.7"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";

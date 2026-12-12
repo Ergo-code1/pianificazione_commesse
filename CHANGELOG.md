@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.4.7 — 2026-12-12
+- Nuovi permessi persona: «Pianificatore» (carica, aggiunge, modifica ed elimina i cambi produzione) e «Ospite» (fa le attività ma non compare negli elenchi di assegnazione).
+- Cambi produzione: «+ Riga» e «Modifica» sulle singole righe.
+
+## 3.4.6 — 2026-12-12
+- Impostazioni: elenchi di spunte ordinati in colonne, sezioni divise tra Ingegneria e Manutenzione.
+- Nuovo permesso persona «Solo richiesta intervento»: vede le pagine spuntate ma in manutenzione può solo inserire richieste di intervento.
+- Richieste di intervento: stesso box della segnalazione (tipo 🙋), scheda «Richieste intervento» in Segnalazioni; scegliendo l'impianto si vedono richieste e segnalazioni già aperte (evita doppioni).
+- Attività comuni: compaiono anche le richieste di intervento, con filtro Tutte / Attività / Richieste di intervento.
+
+## 3.4.5 — 2026-12-12
+- Segnalazioni: urgenza Bassa / Media / Alta all'inserimento. Elenchi ordinati per urgenza con filtro, in Segnalazioni e in Attività assegnate.
+
 ## 3.4.4 — 2026-12-11
 - Pareto guasti: tolto il grafico «Per intervento (descrizione)».
 
