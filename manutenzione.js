@@ -674,7 +674,7 @@ async function drawEx(){const a=M.att.find(x=>x.id===MN.ex);if(!a)return closeO(
  ${canDo?`<div class="evf"><label>Ricambio utilizzato<input id="mnRD" placeholder="es. Cartuccia grasso, guarnizione…"></label><label>Quantità<input id="mnRQ" placeholder="1"></label><label class="mn-chk" title="Spunta se il ricambio va riacquistato"><input type="checkbox" id="mnRB"> Da riacquistare</label><button class="btn" onclick="MNX.ricAdd()">+ Aggiungi ricambio</button></div>`:''}</div>
  <div class="mn-step"><div class="mn-oh"><b>Segnalazioni per l'impianto</b>${canDo?`<button class="btn sm" onclick="MNX.segNew(null,'${a.id}')">+ Segnala nota</button>`:''}</div>${(()=>{const L=M.ric.filter(r=>r.att===a.id&&isNt(r));return L.length?L.map(r=>`<div style="font-size:13px;margin-top:4px">📝 ${e_(r.desc)} <span class="muted">· ${e_(r.da||'')} ${fd(r.data)}${r.arch?' · archiviata':''}</span>${!r.arch&&(isR()||r.da===me())?` <button class="btn sm" onclick="MNX.segEd('${r.id}',1)">Modifica</button>`:''}</div>`).join(''):'<div class="muted" style="font-size:13px">Usa «Segnala nota» per un problema da far vedere a tutti (resta nelle Segnalazioni). Le note sotto restano solo in questa attività.</div>'})()}</div>
  ${(()=>{const L=(M.log||[]).filter(l=>l.att===a.id||l.att===a.orig).slice().reverse();return L.length?`<details class="mn-step"><summary><b>Cronologia</b> <span class="muted">${L.length} eventi</span></summary><div class="mn-checks" style="margin-top:6px">${L.map(l=>`<div style="font-size:13px"><b>${e_(l.t.split(' ')[0].split('-').reverse().join('/'))}</b> · ${e_(l.az)} · ${e_(l.txt)} <span class="muted">(${e_(l.chi)})</span></div>`).join('')}</div></details>`:''})()}
- <div class="evf"><label>Note<textarea id="mnNote" rows="3" ${canDo?'':'disabled'} onchange="MNX.note(this.value)">${e_(a.note)}</textarea></label></div>
+ <div class="evf"><label>Note<textarea id="mnNote" rows="3" ${canDo?'':'disabled'} oninput="MNX.noteT(this.value)" onchange="MNX.note(this.value)">${e_(a.note)}</textarea></label></div>
  <div class="row" style="justify-content:space-between"><span class="muted">${done}/${p.steps.length} passi completati${isR()&&canDo?` · <label>eseguita il <input type="date" id="mnExD" value="${tdy()}" max="${tdy()}" style="padding:2px 4px"></label>`:''}</span><div class="row"><button class="btn" onclick="MNX.pdfOpen()">PDF</button>${isR()&&a.due?`<button class="btn" onclick="MNX.togli('${a.id}')" title="Toglie l'attività dal calendario e dalla persona: va in Da ripianificare">Togli e ripianifica</button>`:''}<button class="btn" onclick="MNX.close()">Esci</button>${canDo&&done>0&&done<p.steps.length?`<button class="btn" onclick="MNX.chiudi(1)" title="I passi non fatti restano da ripianificare">Chiudi con passi mancanti</button>`:''}${canDo?`<button class="btn pri mn-done" ${done<p.steps.length?'disabled title="Conferma prima tutti i passi"':''} onclick="MNX.chiudi()">✓ Attività completata</button>`:''}</div></div>`)}
 
 // ---------- foto ----------
@@ -718,7 +718,7 @@ async function pdf(a,p,i,cmp){
   const imgs=(await Promise.all((a.foto[k]||[]).map(id=>blob('manutFoto',id)))).filter(Boolean);
   if(imgs.length){let x=Mg+5;need(42);for(const im of imgs){const pr=doc.getImageProperties(im.data),h=38,w=Math.min(60,h*pr.width/pr.height);if(x+w>W-Mg){x=Mg+5;y+=42;need(42)}doc.addImage(im.data,'JPEG',x,y,w,h);x+=w+4}y+=42}y+=1}
  y+=2;need(20);line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Note',Mg,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(10);
- const nt=doc.splitTextToSize(PT(a.note||'Nessuna nota'),W-2*Mg);need(6*nt.length);doc.text(nt,Mg,y);y+=6*nt.length+14;
+ const nt=doc.splitTextToSize(PT(a.note||(a._free&&a._free.desc)||'Nessuna nota'),W-2*Mg);need(6*nt.length);doc.text(nt,Mg,y);y+=6*nt.length+14;
  const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setFontSize(8);doc.setTextColor(120);doc.text('Generato il '+fd(tdy())+' - pagina '+k+'/'+n,W-Mg,290,{align:'right'})}
  doc.save(`${(i.split(' ')[0]||'impianto')}_${p.cod}_${a.chiusa||a.due}.pdf`.replace(/[^\w.-]+/g,'_'))}
 
@@ -1426,12 +1426,13 @@ window.MNX={mxOpen(){if(!isR())return mt('Solo admin o responsabile manutenzione
   try{await MNX.chiudi()}finally{MN._cd=MN._ce=null;MN.ex=null;if(M.att.includes(a)){if(ex)a.ok=ok0;else M.att=M.att.filter(q=>q!==a)}}refresh()},
  segPer(id,v){if(!isR())return mt('Solo il responsabile può assegnare');const x=M.ric.find(y=>y.id===id);if(!x)return;x.per=v||null;x.mod=tdy();x.modDa=me();saveM();refresh();mt(v?'Segnalazione assegnata a '+v:'Assegnazione tolta')},
  tick(k,v){const a=M.att.find(x=>x.id===MN.ex);a.ok[k]=v;saveM();drawEx()},
- note(v){const a=M.att.find(x=>x.id===MN.ex);a.note=v;saveM()},
+ note(v){const a=M.att.find(x=>x.id===MN.ex);if(!a)return;a.note=v;saveM()},
+ noteT(v){const a=M.att.find(x=>x.id===MN.ex);if(a)a.note=v},
  async foto(k,inp){const f=inp.files[0];if(!f)return;mt('Compressione foto…');try{const data=await compress(f),id=nid('f');
   await window.FBM.putBlob('manutFoto',id,{data,att:MN.ex,anno:tdy().slice(0,4)});BL[id]={data};const a=M.att.find(x=>x.id===MN.ex);(a.foto[k]=a.foto[k]||[]).push(id);saveM();drawEx();mt('Foto salvata ('+Math.round(data.length*.75/1024)+' KB)')}
   catch(er){mt('Foto non salvata: '+FB.err(er))}},
  delFoto(k,j){const a=M.att.find(x=>x.id===MN.ex);const id=a.foto[k][j];a.foto[k].splice(j,1);window.FBM.delBlob('manutFoto',id).catch(()=>{});saveM();drawEx()},
- async chiudi(part){const a=M.att.find(x=>x.id===MN.ex),p=PA(a),s=M.ass.find(x=>x.id===a.ass),i=IA(a);
+ async chiudi(part){const a=M.att.find(x=>x.id===MN.ex),p=PA(a),s=M.ass.find(x=>x.id===a.ass),i=IA(a);{const ne=document.getElementById('mnNote');if(ne&&!ne.disabled)a.note=ne.value}
   const fatto=k=>a.ok[k]&&(!p.steps[k].foto||(a.foto[k]||[]).length),orig=a.sub||p.steps.map((x,k)=>k),miss=orig.filter((o,k)=>!fatto(k));
   if(part){if(!miss.length)part=0;else a.ok=a.ok.map((v,k)=>fatto(k))}
   const c={...a,parziale:part?1:0,_mancanti:part?p.steps.filter((x,k)=>!fatto(k)).map(x=>x.t):null,chiusa:MN._cd||(()=>{const v=(document.getElementById('mnExD')||{}).value;return v&&v<=tdy()?v:tdy()})(),esec:MN._ce||me(),_imp:a.imp?i.cod+' '+i.nome:'',_cat:a.cat||null,_cmp:CMP(a),_pcod:a.free?'Attività':p.cod,_pdesc:p.desc,_free:a.free||null,_norma:p.norma,_steps:p.steps.map(x=>({t:x.t,foto:x.foto}))};const y=c.chiusa.slice(0,4);
@@ -1446,13 +1447,13 @@ window.MNX={mxOpen(){if(!isR())return mt('Solo admin o responsabile manutenzione
   saveM();closeO();mt(msg)},
  procPdf(id){const q=(MN.f.q||'').toLowerCase();if(id){const p=M.proc.find(x=>x.id===id);return p&&procPdf([p],p.cod+'_'+p.desc)}procPdf(M.proc.filter(p=>!q||(p.cod+' '+p.desc).toLowerCase().includes(q)).sort(byCod),'Procedure_'+tdy())},
  procPdfG(gid){const q=(MN.f.q||'').toLowerCase(),hit=p=>!q||(p.cod+' '+p.desc).toLowerCase().includes(q),inT=new Set(M.tipi.flatMap(t=>t.procs)),t=M.tipi.find(x=>x.id===gid);const l=(t?t.procs.map(id=>M.proc.find(p=>p.id===id)).filter(Boolean):M.proc.filter(p=>!inT.has(p.id))).filter(hit).sort(byCod);procPdf(l,'Procedure_'+(t?t.nome:'altre'))},
- pdfOpen(){const a=M.att.find(x=>x.id===MN.ex),p=PA(a),i=IA(a);pdf(a,p,a.imp?i.cod+' '+i.nome+(i.cli?' ('+i.cli+')':''):'—',CMP(a))},
+ pdfOpen(){const a=M.att.find(x=>x.id===MN.ex),ne=document.getElementById('mnNote');if(ne&&!ne.disabled)a.note=ne.value;const p=PA(a),i=IA(a);pdf(a,p,a.imp?i.cod+' '+i.nome+(i.cli?' ('+i.cli+')':''):'—',CMP(a))},
  async pdf(y,id){const a=(await storico(y)).find(x=>x.id===id);if(!a)return;const p={cod:a._pcod,desc:a._pdesc,norma:a._norma,steps:a._steps||P(a.proc)?.steps||[],_d:a._free?.desc};const i=I(a.imp);pdf(a,p,a._imp+(i&&i.cli?' ('+i.cli+')':''),a._cmp)},
  xls(){if(!window.XLSX)return mt('Excel non disponibile');const rows=(MN._sto||[]).map(a=>({Data:fd(a.chiusa),Impianto:a._imp,Cliente:I(a.imp)?.cli||'',Componente:a._cmp,Procedura:a._pcod,Descrizione:a._pdesc,'Eseguita da':a.esec,'Passi confermati':a.ok.filter(Boolean).length+'/'+a.ok.length,Foto:a.foto.flat().length,Note:a.xls?'':a.note}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Interventi '+MN.anno);XLSX.writeFile(wb,'Manutenzioni_'+MN.anno+'.xlsx')}
 };
 Object.assign(window.MNX,APX);
 Object.assign(window.MNX,CPX);
-{const OKRO=new Set(['f','anno','anno2','pSel','meseSel','plMese','plAnno','mese','segNew','segOk','segEd','close','cpTog','cpK','cpF','comF','uF','pz','pzS','pzX','pzAll','pzReset','sortI','q','reset','tabS','apriImp','impBack','viewBlob','showD','viewDocId','viewDoc','pdfOpen','pdf','procPdf','procPdfG','xls','diag','itTg','itOp','win','idx','spOpen','tapMenu']);
+{const OKRO=new Set(['f','anno','anno2','pSel','meseSel','plMese','plAnno','mese','segNew','segOk','segEd','close','cpTog','cpK','cpF','comF','uF','pz','pzS','pzX','pzAll','pzReset','sortI','q','reset','tabS','apriImp','impBack','viewBlob','showD','viewDocId','viewDoc','pdfOpen','pdf','noteT','procPdf','procPdfG','xls','diag','itTg','itOp','win','idx','spOpen','tapMenu']);
  Object.keys(window.MNX).forEach(k=>{const fn=window.MNX[k];if(typeof fn!=='function'||OKRO.has(k))return;window.MNX[k]=function(...a){if(isRO()&&!(/^cp/.test(k)&&canCP()))return mt('Puoi solo inserire richieste di intervento');return fn.apply(this,a)}})}
 })();

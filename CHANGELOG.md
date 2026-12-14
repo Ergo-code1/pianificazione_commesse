@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.4.11 — 2026-12-14
+- Note delle attività: salvate anche se si chiude o si fa il PDF subito dopo averle scritte (prima andavano perse); nel rapporto compaiono correttamente.
+
 ## 3.4.10 — 2026-12-14
 - Rapporto PDF attività: tolte le firme in fondo.
 
