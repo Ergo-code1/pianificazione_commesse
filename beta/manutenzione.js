@@ -719,7 +719,6 @@ async function pdf(a,p,i,cmp){
   if(imgs.length){let x=Mg+5;need(42);for(const im of imgs){const pr=doc.getImageProperties(im.data),h=38,w=Math.min(60,h*pr.width/pr.height);if(x+w>W-Mg){x=Mg+5;y+=42;need(42)}doc.addImage(im.data,'JPEG',x,y,w,h);x+=w+4}y+=42}y+=1}
  y+=2;need(20);line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Note',Mg,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(10);
  const nt=doc.splitTextToSize(PT(a.note||'Nessuna nota'),W-2*Mg);need(6*nt.length);doc.text(nt,Mg,y);y+=6*nt.length+14;
- need(25);doc.text('Firma manutentore',Mg,y);doc.text('Firma responsabile',W-Mg-60,y);y+=12;doc.line(Mg,y,Mg+60,y);doc.line(W-Mg-60,y,W-Mg,y);
  const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setFontSize(8);doc.setTextColor(120);doc.text('Generato il '+fd(tdy())+' - pagina '+k+'/'+n,W-Mg,290,{align:'right'})}
  doc.save(`${(i.split(' ')[0]||'impianto')}_${p.cod}_${a.chiusa||a.due}.pdf`.replace(/[^\w.-]+/g,'_'))}
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.4.10 — 2026-12-14
+- Rapporto PDF attività: tolte le firme in fondo.
+
 ## 3.4.9 — 2026-12-14
 - PDF procedure: tolte data e firma in fondo.
 
