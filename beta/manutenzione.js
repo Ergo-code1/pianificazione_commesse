@@ -225,7 +225,7 @@ function draw0(){const v=document.getElementById('view');if(!v||!LEAF.includes(S
  if(MN.err){v.innerHTML=`<div class="panel"><b>Area manutenzione non accessibile.</b><p class="muted">${e_(MN.err)}. Controlla le regole di Firestore.</p></div>`;return}
  if(!MN.ready){v.innerHTML=`<div class="panel muted">Caricamento manutenzione… ${e_(MN.stage||'')}</div>`;setTimeout(()=>{if(!MN.ready)draw()},1500);return}
  if(MN.tab!==S.tab){MN.tab=S.tab;MN.f={imp:'',stato:'',man:'',proc:'',q:'',da:'',a:'',cat:''};if(S.tab!=='mimp')MN.impSel=null}
- const R=isR(),npb=`<button class="btn" onclick="MNX.np()">+ Intervento non programmato</button>`,lib=(R?`<button class="btn" onclick="MNX.newLib()">+ Altra attività</button>`:'')+npb,act={mimp:npb,msto:npb,manut:R?`${lib}<button class="btn" onclick="MNX.mxXls()">⇩ Esportazione Excel</button><label class="btn" style="cursor:pointer">⇧ Importazione Excel<input type="file" accept=".xlsx,.xls" hidden onchange="this.files[0]&&MNX.mxImp(this.files[0]);this.value=''"></label><button class="btn" onclick="MNX.auto()">⚙ Pianificazione automatica</button><button class="btn pri" onclick="MNX.plan()">+ Pianifica manutenzione</button>`:npb,mpers:lib+`<button class="btn" onclick="MNX.diag()">Diagnostica</button>`,mcp:canCP()?`<button class="btn" onclick="MNX.cpEd()">+ Riga</button><label class="btn pri" style="cursor:pointer">⇧ Carica Excel<input type="file" accept=".xlsx,.xls" hidden onchange="this.files[0]&&MNX.cpFile(this.files[0]);this.value=''"></label>`:'',ccat:`<button class="btn pri" onclick="MNX.catAdd()">+ Livello principale</button>`,mric:'',cimp:`<button class="btn" onclick="MNX.qi()">Inserimento rapido</button><button class="btn pri" onclick="MNX.newImp()">+ Nuovo impianto</button>`,ctipi:`<button class="btn pri" onclick="MNX.newTipo()">+ Nuovo tipo</button>`,cproc:`<button class="btn pri" onclick="MNX.editProc()">+ Nuova procedura</button>`}[S.tab]||'';
+ const R=isR(),npb=`<button class="btn" onclick="MNX.np()">+ Intervento non programmato</button>`,lib=(R?`<button class="btn" onclick="MNX.newLib()">+ Altra attività</button>`:'')+npb,act={mimp:npb,msto:npb,manut:R?`${lib}<button class="btn" onclick="MNX.mxXls()">⇩ Esportazione Excel</button><label class="btn" style="cursor:pointer">⇧ Importazione Excel<input type="file" accept=".xlsx,.xls" hidden onchange="this.files[0]&&MNX.mxImp(this.files[0]);this.value=''"></label><button class="btn" onclick="MNX.auto()">⚙ Pianificazione automatica</button><button class="btn pri" onclick="MNX.plan()">+ Pianifica manutenzione</button>`:npb,mpers:lib+`<button class="btn" onclick="MNX.diag()">Diagnostica</button>`,mcp:canCP()?`<button class="btn" onclick="MNX.cpEd()">+ Riga</button><label class="btn pri" style="cursor:pointer">⇧ Carica Excel<input type="file" accept=".xlsx,.xls" hidden onchange="this.files[0]&&MNX.cpFile(this.files[0]);this.value=''"></label>`:'',ccat:`<button class="btn pri" onclick="MNX.catAdd()">+ Livello principale</button>`,mric:'',cimp:`<button class="btn" onclick="MNX.qi()">Inserimento rapido</button><button class="btn pri" onclick="MNX.newImp()">+ Nuovo impianto</button>`,ctipi:`<button class="btn pri" onclick="MNX.newTipo()">+ Nuovo tipo</button>`,cproc:`<button class="btn" onclick="MNX.procPdf()">⇩ PDF procedure</button><button class="btn pri" onclick="MNX.editProc()">+ Nuova procedura</button>`}[S.tab]||'';
  const hd=S.tab==='mimp'&&MN.impSel?null:HEAD[S.tab];
  v.innerHTML=`<div class="mnt">${MN.noProc?'<div class="mn-info" style="border-left-color:var(--accent)">Procedure non trovate: i dati sono in sola lettura. Avvisa l\'assistenza.</div>':''}${hd?`<div class="mn-head"><div><h2>${hd[0]}</h2><div class="muted">${hd[1]}</div></div><div class="row">${act}</div></div>`:''}<div id="mnBody"></div></div>`;
  const body=document.getElementById('mnBody');
@@ -360,7 +360,7 @@ function vImp(){const ds=MN.f.cat?catDesc(MN.f.cat):null;const l=sortI(M.imp.fil
 
 function vTipi(){return list(M.tipi.map(t=>item('var(--hi)',e_(t.nome),`<span>${t.procs.map(id=>P(id)?.cod).filter(Boolean).join(', ')||'nessuna procedura standard'}</span><span>usato in ${M.imp.reduce((n,i)=>n+(i.comps||[]).filter(c=>c.tipo===t.id).length,0)} componenti</span>`,`<button class="btn" onclick="MNX.editTipo('${t.id}')">Modifica</button>`,`MNX.editTipo('${t.id}')`)),'Nessun tipo di componente.')}
 
-const procItem=p=>item('var(--ink)',`${e_(p.cod)} · ${e_(p.desc)}`,`${EST(p)}<span>${freq(p)}</span><span>${p.steps.length} passi</span>${p.min?`<span>⏱ ${p.min} min</span>`:''}${p.tipo!=='evento'?`<span>🔔 avviso ${avvOf(p)} gg prima</span>`:''}${p.doc?`<span>📄 ${e_(p.doc.name||'documento')}</span>`:''}<span>usata ${M.ass.filter(a=>a.proc===p.id).length} volte</span>`,`<button class="btn" onclick="MNX.editProc('${p.id}')">Modifica</button>`,`MNX.editProc('${p.id}')`);
+const procItem=p=>item('var(--ink)',`${e_(p.cod)} · ${e_(p.desc)}`,`${EST(p)}<span>${freq(p)}</span><span>${p.steps.length} passi</span>${p.min?`<span>⏱ ${p.min} min</span>`:''}${p.tipo!=='evento'?`<span>🔔 avviso ${avvOf(p)} gg prima</span>`:''}${p.doc?`<span>📄 ${e_(p.doc.name||'documento')}</span>`:''}<span>usata ${M.ass.filter(a=>a.proc===p.id).length} volte</span>`,`<button class="btn" onclick="MNX.procPdf('${p.id}')">PDF</button><button class="btn" onclick="MNX.editProc('${p.id}')">Modifica</button>`,`MNX.editProc('${p.id}')`);
 const byCod=(a,b)=>String(a.cod).localeCompare(String(b.cod),'it',{numeric:true});
 // procedure raggruppate per tipo componente; si apre toccando il gruppo
 function vProc(){const q=(MN.f.q||'').toLowerCase(),hit=p=>!q||(p.cod+' '+p.desc).toLowerCase().includes(q);const op=MN.procOpen||(MN.procOpen={});
@@ -373,7 +373,7 @@ function vProc(){const q=(MN.f.q||'').toLowerCase(),hit=p=>!q||(p.cod+' '+p.desc
  return fBox('',`${M.proc.length} procedure in ${gs.length} gruppi`)+docs+`
  <div class="mn-list">${gs.map(g=>{const o=q||op[g.id];const mins=g.l.reduce((n,p)=>n+(p.min||0),0);
   return `<div class="mn-grp" style="padding:0;gap:0"><button class="mn-cfgc" aria-expanded="${!!o}" onclick="MNX.procOpen('${g.id}')"><span>${o?'▾':'▸'}</span><b style="flex:1;text-align:left">${e_(g.nome)}</b><span class="muted" style="font-size:12px">${g.l.length} procedure${mins?' · '+mins+' min':''}</span></button>
-  ${o?`<div style="padding:0 0 8px">${list(g.f.map(procItem),'Nessuna procedura in questo gruppo.')}${g.id!=='_altre'?`<div class="row" style="padding:8px 12px 0"><button class="btn sm" onclick="MNX.editProc(null,'${g.id}')">+ Procedura per ${e_(g.nome)}</button></div>`:''}</div>`:''}</div>`}).join('')||'<div class="mn-empty muted">Nessuna procedura.</div>'}</div>`}
+  ${o?`<div style="padding:0 0 8px">${list(g.f.map(procItem),'Nessuna procedura in questo gruppo.')}<div class="row" style="padding:8px 12px 0">${g.f.length?`<button class="btn sm" onclick="MNX.procPdfG('${g.id}')">⇩ PDF gruppo</button>`:''}${g.id!=='_altre'?`<button class="btn sm" onclick="MNX.editProc(null,'${g.id}')">+ Procedura per ${e_(g.nome)}</button>`:''}</div></div>`:''}</div>`}).join('')||'<div class="mn-empty muted">Nessuna procedura.</div>'}</div>`}
 
 async function vSto(){
  const y=MN.anno,list_=(await storico(y)).filter(a=>{const f=MN.f;
@@ -684,22 +684,42 @@ function compress(file){return new Promise((res,rej)=>{const r=new FileReader();
  res(out)};img.src=r.result};r.readAsDataURL(file)})}
 
 // ---------- PDF ----------
+const PT=x=>String(x==null?'':x).replace(/[•●▪]/g,'-').replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”«»]/g,'"').replace(/›/g,'>').replace(/…/g,'...').replace(/[^\x00-\xFF\n]/g,'');
+const pBox=(doc,x,y,ok)=>{doc.setDrawColor(90);doc.setLineWidth(.3);doc.rect(x,y-3.6,4.2,4.2);if(ok){doc.setDrawColor(47,125,79);doc.setLineWidth(.7);doc.line(x+.8,y-1.5,x+1.8,y-.3);doc.line(x+1.8,y-.3,x+3.6,y-3);doc.setLineWidth(.2)}doc.setDrawColor(210)};
+async function procPdf(L,nome){
+ if(!window.jspdf)return mt('Generatore PDF non caricato');if(!L.length)return mt('Nessuna procedura da esportare');
+ const doc=new jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,Mg=15;let y=18;
+ const need=h=>{if(y+h>280){doc.addPage();y=18}},line=()=>{doc.setDrawColor(210);doc.line(Mg,y,W-Mg,y);y+=6};
+ const txt=(t,x,w,lh=5)=>{const r=doc.splitTextToSize(PT(t),w);for(const l of r){need(lh);doc.text(l,x,y);y+=lh}};
+ L.forEach((p,n)=>{if(n)doc.addPage();y=18;
+  const tp=M.tipi.filter(t=>t.procs.includes(p.id)).map(t=>t.nome).join(', ');
+  doc.setFillColor(21,39,79);doc.rect(0,0,W,28,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Procedura di manutenzione',Mg,13);
+  doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(PT((p.cod||'')+' - '+(p.desc||'')),150)[0],Mg,21);doc.text('Ergo Plan',W-Mg,13,{align:'right'});y=38;doc.setTextColor(29,35,33);
+  const kv=[['Codice',p.cod],['Descrizione',p.desc],['Tipo componente',tp||'-'],['Frequenza',freq(p)],['Tempo stimato',p.min?p.min+' min':'-'],['Fornitore esterno',p.est?'Obbligatorio':'No'],['Riferimento normativo',p.norma||'-'],['Documento',p.doc?(p.doc.name||'allegato'):'-']];
+  doc.setFontSize(10);kv.forEach(([k,v])=>{doc.setFont('helvetica','bold');need(6);doc.text(k,Mg,y);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(PT(v||'-'),125);doc.text(t,Mg+50,y);y+=6*t.length});
+  if(p.mat){y+=2;line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Materiali necessari',Mg,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(10);txt(p.mat,Mg,W-2*Mg)}
+  y+=2;need(14);line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Passi della procedura',Mg,y);y+=7;
+  (p.steps||[]).forEach((s,k)=>{doc.setFontSize(10);doc.setFont('helvetica','bold');const t=doc.splitTextToSize(PT((k+1)+'. '+s.t),W-2*Mg-10);need(5*t.length+2);pBox(doc,Mg,y,0);doc.text(t,Mg+7,y);y+=5*t.length;
+   if(s.i){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(70);txt(s.i,Mg+7,W-2*Mg-7,4.4);doc.setTextColor(29,35,33)}y+=3});
+  y+=2;need(25);line();doc.setFontSize(10);doc.text('Data ____________',Mg,y);doc.text('Firma manutentore',W-Mg-60,y);y+=12;doc.line(W-Mg-60,y,W-Mg,y)});
+ const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setFontSize(8);doc.setTextColor(120);doc.text('Generato il '+fd(tdy())+' - pagina '+k+'/'+n,W-Mg,290,{align:'right'})}
+ doc.save(PT(nome||'procedure').replace(/[^\w.-]+/g,'_')+'.pdf')}
 async function pdf(a,p,i,cmp){
  if(!window.jspdf)return mt('Generatore PDF non caricato');
  const doc=new jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,Mg=15;let y=18;
  const need=h=>{if(y+h>280){doc.addPage();y=18}},line=()=>{doc.setDrawColor(210);doc.line(Mg,y,W-Mg,y);y+=6};
  doc.setFillColor(21,39,79);doc.rect(0,0,W,28,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Rapporto di intervento',Mg,13);
- doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text((p.cod||'')+' - '+(p.desc||''),Mg,21);doc.text('Ergo Plan',W-Mg,13,{align:'right'});y=38;doc.setTextColor(29,35,33);
- const kv=[['Impianto',i],['Componente',cmp||'-'],['Procedura',(p.cod||'')+' - '+(p.desc||'')],['Riferimento normativo',p.norma||'-'],['Scadenza prevista',fd(a.due)],['Data esecuzione',a.chiusa?fd(a.chiusa):'Non ancora eseguita'],['Eseguita da',a.esec||a.man||'-'],['Esito',a.chiusa?'Completata':'Aperta']];
- doc.setFontSize(10);kv.forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.text(k,Mg,y);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(String(v),125);doc.text(t,Mg+50,y);y+=6*t.length});
- y+=2;line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Passi della procedura',Mg,y);y+=7;doc.setFontSize(10);
- for(let k=0;k<p.steps.length;k++){const s=p.steps[k],t=doc.splitTextToSize((k+1)+'. '+s.t,135);need(6*t.length+2);
-  doc.setFont('helvetica','normal');doc.text(t,Mg,y);doc.setFont('helvetica','bold');a.ok[k]?doc.setTextColor(47,125,79):doc.setTextColor(196,66,26);
+ doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(PT((p.cod||'')+' - '+(p.desc||'')),Mg,21);doc.text('Ergo Plan',W-Mg,13,{align:'right'});y=38;doc.setTextColor(29,35,33);
+ const kv=[['Impianto',i],['Componente',cmp||'-'],['Procedura',(p.cod||'')+' - '+(p.desc||'')],['Riferimento normativo',p.norma||'-'],['Scadenza prevista',fd(a.due)],['Data esecuzione',a.chiusa?fd(a.chiusa):'Non ancora eseguita'],['Eseguita da',a.esec||a.man||'-'],['Esito',a.chiusa?'Completata':'Aperta'],...(a.np?[['Causale',a.caus||'-'],['Ore',String(a.ore??'-').replace('.',',')],['Ricambi',(a.ric||[]).map(r=>(r.cod?r.cod+' ':'')+r.desc+' x'+r.q).join(', ')||'-']]:[])];
+ doc.setFontSize(10);kv.forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.text(k,Mg,y);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(PT(v),125);doc.text(t,Mg+50,y);y+=6*t.length});
+ if(p.steps.length){y+=2;line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Passi della procedura',Mg,y);y+=7}doc.setFontSize(10);
+ for(let k=0;k<p.steps.length;k++){const s=p.steps[k],t=doc.splitTextToSize(PT((k+1)+'. '+s.t),128);need(6*t.length+2);
+  pBox(doc,Mg,y,a.ok[k]);doc.setFont('helvetica','normal');doc.text(t,Mg+7,y);doc.setFont('helvetica','bold');a.ok[k]?doc.setTextColor(47,125,79):doc.setTextColor(196,66,26);
   doc.text(a.ok[k]?'CONFERMATO':'NON CONFERMATO',W-Mg,y,{align:'right'});doc.setTextColor(29,35,33);y+=6*t.length;
   const imgs=(await Promise.all((a.foto[k]||[]).map(id=>blob('manutFoto',id)))).filter(Boolean);
   if(imgs.length){let x=Mg+5;need(42);for(const im of imgs){const pr=doc.getImageProperties(im.data),h=38,w=Math.min(60,h*pr.width/pr.height);if(x+w>W-Mg){x=Mg+5;y+=42;need(42)}doc.addImage(im.data,'JPEG',x,y,w,h);x+=w+4}y+=42}y+=1}
  y+=2;need(20);line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Note',Mg,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(10);
- const nt=doc.splitTextToSize(a.note||'Nessuna nota',W-2*Mg);need(6*nt.length);doc.text(nt,Mg,y);y+=6*nt.length+14;
+ const nt=doc.splitTextToSize(PT(a.note||'Nessuna nota'),W-2*Mg);need(6*nt.length);doc.text(nt,Mg,y);y+=6*nt.length+14;
  need(25);doc.text('Firma manutentore',Mg,y);doc.text('Firma responsabile',W-Mg-60,y);y+=12;doc.line(Mg,y,Mg+60,y);doc.line(W-Mg-60,y,W-Mg,y);
  const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setFontSize(8);doc.setTextColor(120);doc.text('Generato il '+fd(tdy())+' - pagina '+k+'/'+n,W-Mg,290,{align:'right'})}
  doc.save(`${(i.split(' ')[0]||'impianto')}_${p.cod}_${a.chiusa||a.due}.pdf`.replace(/[^\w.-]+/g,'_'))}
@@ -1488,6 +1508,8 @@ window.MNX={betaMenu(){if(!isR())return mt('Solo il responsabile manutenzione');
   let msg=part?'Chiusa in parte':'✓ Attività completata';if(s){c._prev={last:s.last,next:s.next,evt:s.evt,incompleto:s.incompleto||null};try{const arr=H[y];const me_=arr&&arr.find(x=>x.id===c.id);if(me_)me_._prev=c._prev;saveYm(y).catch(()=>{})}catch(e){}s.last=c.chiusa;s.incompleto=part?{data:c.chiusa,passi:c._mancanti}:null;if(p.tipo==='cal'){s.next=addM(s.next&&s.next<=c.chiusa?s.next:c.chiusa,p.int)}else if(p.tipo==='ultima'){s.next=addM(c.chiusa,p.int)}else{s.evt=false}msg+=p.tipo==='evento'?' · in attesa del prossimo evento':(part?' · i passi mancanti restano da concludere, prossima manutenzione dal ':' · prossima richiesta dal ')+fd(s.next)}
   if(a.vis&&!M.att.some(x=>x.vis===a.vis))M.vis=M.vis.filter(v=>v.id!==a.vis);
   saveM();closeO();mt(msg)},
+ procPdf(id){const q=(MN.f.q||'').toLowerCase();if(id){const p=M.proc.find(x=>x.id===id);return p&&procPdf([p],p.cod+'_'+p.desc)}procPdf(M.proc.filter(p=>!q||(p.cod+' '+p.desc).toLowerCase().includes(q)).sort(byCod),'Procedure_'+tdy())},
+ procPdfG(gid){const q=(MN.f.q||'').toLowerCase(),hit=p=>!q||(p.cod+' '+p.desc).toLowerCase().includes(q),inT=new Set(M.tipi.flatMap(t=>t.procs)),t=M.tipi.find(x=>x.id===gid);const l=(t?t.procs.map(id=>M.proc.find(p=>p.id===id)).filter(Boolean):M.proc.filter(p=>!inT.has(p.id))).filter(hit).sort(byCod);procPdf(l,'Procedure_'+(t?t.nome:'altre'))},
  pdfOpen(){const a=M.att.find(x=>x.id===MN.ex),p=PA(a),i=IA(a);pdf(a,p,a.imp?i.cod+' '+i.nome+(i.cli?' ('+i.cli+')':''):'—',CMP(a))},
  async pdf(y,id){const a=(await storico(y)).find(x=>x.id===id);if(!a)return;const p={cod:a._pcod,desc:a._pdesc,norma:a._norma,steps:a._steps||P(a.proc)?.steps||[],_d:a._free?.desc};const i=I(a.imp);pdf(a,p,a._imp+(i&&i.cli?' ('+i.cli+')':''),a._cmp)},
  xls(){if(!window.XLSX)return mt('Excel non disponibile');const rows=(MN._sto||[]).map(a=>({Data:fd(a.chiusa),Impianto:a._imp,Cliente:I(a.imp)?.cli||'',Componente:a._cmp,Procedura:a._pcod,Descrizione:a._pdesc,'Eseguita da':a.esec,'Passi confermati':a.ok.filter(Boolean).length+'/'+a.ok.length,Foto:a.foto.flat().length,Note:a.xls?'':a.note}));
@@ -1495,6 +1517,6 @@ window.MNX={betaMenu(){if(!isR())return mt('Solo il responsabile manutenzione');
 };
 Object.assign(window.MNX,APX);
 Object.assign(window.MNX,CPX);
-{const OKRO=new Set(['f','anno','anno2','pSel','meseSel','plMese','plAnno','mese','segNew','segOk','segEd','close','cpTog','cpK','cpF','comF','uF','pz','pzS','pzX','pzAll','pzReset','sortI','q','reset','tabS','apriImp','impBack','viewBlob','showD','viewDocId','viewDoc','pdfOpen','pdf','xls','diag','itTg','itOp','win','idx','spOpen','tapMenu']);
+{const OKRO=new Set(['f','anno','anno2','pSel','meseSel','plMese','plAnno','mese','segNew','segOk','segEd','close','cpTog','cpK','cpF','comF','uF','pz','pzS','pzX','pzAll','pzReset','sortI','q','reset','tabS','apriImp','impBack','viewBlob','showD','viewDocId','viewDoc','pdfOpen','pdf','procPdf','procPdfG','xls','diag','itTg','itOp','win','idx','spOpen','tapMenu']);
  Object.keys(window.MNX).forEach(k=>{const fn=window.MNX[k];if(typeof fn!=='function'||OKRO.has(k))return;window.MNX[k]=function(...a){if(isRO()&&!(/^cp/.test(k)&&canCP()))return mt('Puoi solo inserire richieste di intervento');return fn.apply(this,a)}})}
 })();

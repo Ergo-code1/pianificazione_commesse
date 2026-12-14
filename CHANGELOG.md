@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.8 — 2026-12-14
+- Procedure: esportazione PDF della singola procedura, del gruppo e di tutte (dati, materiali, passi con istruzioni e caselle da spuntare, spazio firma).
+- Rapporto PDF delle attività fatte: caselle spuntate sui passi, foto, e per i non programmati causale, ore e ricambi.
+
 ## 3.4.7 — 2026-12-12
 - Nuovi permessi persona: «Pianificatore» (carica, aggiunge, modifica ed elimina i cambi produzione) e «Ospite» (fa le attività ma non compare negli elenchi di assegnazione).
 - Cambi produzione: «+ Riga» e «Modifica» sulle singole righe.
