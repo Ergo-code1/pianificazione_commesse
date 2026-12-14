@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.4.13 — 2026-12-14
+- «Fornitore esterno» selezionabile in «Eseguita da» (chiusura attività, segna come fatta, interventi non programmati).
+
 ## 3.4.12 — 2026-12-14
 - Rapporto PDF: descrizione dell'attività e istruzioni di ogni passo.
 
