@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.4.9 — 2026-12-14
+- PDF procedure: tolte data e firma in fondo.
+
 ## 3.4.8 — 2026-12-14
 - Procedure: esportazione PDF della singola procedura, del gruppo e di tutte (dati, materiali, passi con istruzioni e caselle da spuntare, spazio firma).
 - Rapporto PDF delle attività fatte: caselle spuntate sui passi, foto, e per i non programmati causale, ore e ricambi.

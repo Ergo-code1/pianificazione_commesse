@@ -700,8 +700,7 @@ async function procPdf(L,nome){
   if(p.mat){y+=2;line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Materiali necessari',Mg,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(10);txt(p.mat,Mg,W-2*Mg)}
   y+=2;need(14);line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Passi della procedura',Mg,y);y+=7;
   (p.steps||[]).forEach((s,k)=>{doc.setFontSize(10);doc.setFont('helvetica','bold');const t=doc.splitTextToSize(PT((k+1)+'. '+s.t),W-2*Mg-10);need(5*t.length+2);pBox(doc,Mg,y,0);doc.text(t,Mg+7,y);y+=5*t.length;
-   if(s.i){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(70);txt(s.i,Mg+7,W-2*Mg-7,4.4);doc.setTextColor(29,35,33)}y+=3});
-  y+=2;need(25);line();doc.setFontSize(10);doc.text('Data ____________',Mg,y);doc.text('Firma manutentore',W-Mg-60,y);y+=12;doc.line(W-Mg-60,y,W-Mg,y)});
+   if(s.i){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(70);txt(s.i,Mg+7,W-2*Mg-7,4.4);doc.setTextColor(29,35,33)}y+=3});});
  const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setFontSize(8);doc.setTextColor(120);doc.text('Generato il '+fd(tdy())+' - pagina '+k+'/'+n,W-Mg,290,{align:'right'})}
  doc.save(PT(nome||'procedure').replace(/[^\w.-]+/g,'_')+'.pdf')}
 async function pdf(a,p,i,cmp){
