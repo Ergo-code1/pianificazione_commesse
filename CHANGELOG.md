@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.15 — 2026-12-14
+- Ospiti con la sezione abilitata: vedono «Carico persone» e «Attività assegnate» di tutti (in sola lettura).
+- Cambi produzione nel calendario di Pianificazione alla «data inizio».
+
 ## 3.4.14 — 2026-12-14
 - Interventi fatti: pulsante «Modifica» (eseguita da, passi, note) senza cambiare date e scadenze.
 - Rapporto PDF: nelle note compaiono anche le segnalazioni inserite durante l'attività.
