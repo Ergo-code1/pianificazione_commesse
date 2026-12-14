@@ -294,7 +294,7 @@ function cal(){const m=MN.mese||(MN.mese=tdy().slice(0,7));const [Y,Mo]=m.split(
  const ev={};M.vis.filter(v=>zOk(v.imp)).forEach(v=>(ev[v.data]=ev[v.data]||[]).push(v));
  const loose={};M.att.filter(a=>!a.vis&&a.due&&zOk(a.imp)).forEach(a=>{const k=a.due+'|'+(a.imp||a.id);loose[k]=loose[k]||{data:a.due,imp:a.imp,n:0,man:a.man,tit:a.free?a.free.titolo:null,aid:a.id};loose[k].n++});
  Object.values(loose).forEach(x=>(ev[x.data]=ev[x.data]||[]).push({loose:1,...x}));
- (M.cp||[]).filter(x=>!x.chiusa&&/^\d{4}-\d{2}-\d{2}$/.test(x.ini||'')).forEach(x=>(ev[x.ini]=ev[x.ini]||[]).push({cpx:x}));
+ cpL().filter(x=>!x.chiusa&&/^\d{4}-\d{2}-\d{2}$/.test(x.ini||'')).forEach(x=>(ev[x.ini]=ev[x.ini]||[]).push({cpx:x}));
  if(isR()){const t0=tdy(),lim=addD(t0,+M.winDays||90),sg={};M.ass.forEach(s=>{const p=P(s.proc),i=I(s.imp);if(!p||p._miss||p.tipo==='evento'||!s.next||s.next>lim||planned(s)||pend(s)||!i||i.dism||i.guasto||!zOk(s.imp))return;const d=s.next<t0?t0:s.next,k=d+'|'+s.imp;(sg[k]=sg[k]||{sug:1,data:d,imp:s.imp,ids:[]}).ids.push(s.id)});
   Object.values(sg).forEach(x=>(ev[x.data]=ev[x.data]||[]).push(x))}
  const chip=v=>{if(v.cpx){const x=v.cpx;return `<button class="mn-chip" style="--c:#6a1b9a;background:#f3e8fb" onclick="event.stopPropagation();MNX.cpCal()" title="Cambio produzione: ${e_(x.prod||'')}">🏭 <b>L.${e_(cpR(x.ris))}</b> <span>${e_(x.prod||'')}${x.per?' · '+e_(x.per.split(' ')[0]):''}</span></button>`}if(v.sug){const i=I(v.imp);return `<button class="mn-chip" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','sug|${v.imp}|${v.ids.join(',')}')" style="--c:#c07a00;background:#fff4dc;border:1px dashed #c07a00" onclick="event.stopPropagation();MNX.plan('${v.imp}','${v.data}')" title="Consigliata: trascina sul giorno per pianificarla"><b>${e_(i.cod)}</b> <span>${v.ids.length} da pian.</span></button>`}const i=I(v.imp)||{cod:v.tit||'Attività',nome:''};if(!v.loose&&!v.imp&&!v.tit){const a0=M.att.find(a=>a.vis===v.id);if(a0&&a0.free)i.cod=a0.free.titolo}const n=v.loose?v.n:M.att.filter(a=>a.vis===v.id).length;const late=v.data<tdy();
@@ -390,6 +390,11 @@ async function vSto(){
 // --- Cambi produzione (da Excel): ogni riga è un'attività comune
 const CPC=[['ris','Risorsa (linea)'],['prod','Prodotto'],['ini','Inizio Previsto'],['fin','Data Fine Prevista'],['qta','Qtà Richiesta'],['kit','codkit'],['pred','Kit/Predisp.'],['stato','Stato'],['ins','INSERTO'],['mpp','MPP'],['note','NOTE']];
 const cpQ=v=>{if(v===''||v==null)return '';if(isNaN(Number(v)))return e_(v);const [a,b]=Math.abs(Number(v)).toFixed(1).split('.');return (Number(v)<0?'-':'')+a.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+b};
+// cambio incluso solo se la linea (impianto) ha un robot cartesiano o 6 assi; linea non trovata → incluso
+const cpN=v=>String(v==null?'':v).replace(/\D/g,'').replace(/^0+/,'');
+const cpRob=i=>(i.comps||[]).some(c=>{const t=T(c.tipo),n=((t&&t.nome)||'')+' '+(c.sigla||'');return /robot/i.test(n)&&/cartesian|6\s*assi|antropomorf/i.test(n)});
+const cpOk=x=>{const n=cpN(x&&x.ris);if(!n)return true;const L=M.imp.filter(i=>!i.dism&&cpN(i.cod)===n);return !L.length||L.some(cpRob)};
+const cpL=()=>(M.cp||[]).filter(cpOk);
 const cpR=v=>/^\d{1,3}$/.test(String(v||''))?String(v).padStart(4,'0'):String(v||'');
 const cpV=(x,k)=>k==='ris'?e_(cpR(x.ris)):k==='ini'||k==='fin'?(x[k]?fd(x[k]):''):k==='qta'?cpQ(x[k]):e_(x[k]||'');
 function cpSt(x){return x.chiusa?['✓ Chiusa il '+fd(x.chiusa)+(x.chDa?' da '+x.chDa:''),'var(--ok)']:x.per?['In carico a '+x.per,'var(--info)']:['Da prendere in carico','var(--warn)']}
@@ -403,7 +408,7 @@ function atItem(a){const i=IA(a),p=PA(a),st=status(a),R=isR(),my=mine(a);
 function rqItem(r){const i=I(r.imp),my=sameP(r.per,me()),R=isR(),RO=isRO();
  return item(r.per?'var(--info)':'#7b1fa2',`🙋 ${e_(r.desc)}`,`${urgB(r)}${dot(r.per?'In carico a '+r.per:'Da prendere in carico',r.per?'var(--info)':'var(--warn)')}${i?`<span>${e_(i.cod)} ${e_(i.nome)}${r.comp?' › '+e_((i.comps||[]).find(c=>c.id===r.comp)?.sigla||''):''}</span>`:''}<span>richiesta da ${e_(r.da||'—')} il ${fd(r.data)}</span>`,
  RO?'':`${!r.per?`${cpSel('rqPer',r.id,null)}<button class="btn pri sm" onclick="MNX.rqPrendi('${r.id}')">Prendi in carico</button>`:(my||R?`${R?cpSel('rqPer',r.id,r.per):''}<button class="btn sm" onclick="MNX.rqPer('${r.id}','')">Rilascia</button><button class="btn pri sm" onclick="MNX.segChiudi('${r.id}')">✓ Chiudi → attività</button>`:'')}`)}
-function cpBar(){const op=MN.cpOpen||'',CP_=(M.cp||[]).filter(x=>!x.chiusa),AT=M.att.filter(a=>a.com),RQ=M.ric.filter(r=>isRich(r)&&!r.arch).sort(urgSort),cf=MN.comF||'';
+function cpBar(){const op=MN.cpOpen||'',CP_=cpL().filter(x=>!x.chiusa),AT=M.att.filter(a=>a.com),RQ=M.ric.filter(r=>isRich(r)&&!r.arch).sort(urgSort),cf=MN.comF||'';
  const l1=CP_.filter(x=>!x.per).length,l2=AT.filter(a=>!a.man).length+RQ.filter(r=>!r.per).length;
  const b=(k,lb,n,tot)=>`<button class="btn ${n?'pri':''}" aria-pressed="${op===k}" onclick="MNX.cpTog('${k}')">${lb} <span class="mn-n">${n}</span> ${op===k?'▴':'▾'}</button>`;
  let body='';if(op==='cp')body=list(CP_.sort((a,b)=>(a.per?1:0)-(b.per?1:0)||(b.urg?1:0)-(a.urg?1:0)||(a.ord||0)-(b.ord||0)).map(cpItem),'Nessun cambio produzione aperto.');
@@ -411,7 +416,7 @@ function cpBar(){const op=MN.cpOpen||'',CP_=(M.cp||[]).filter(x=>!x.chiusa),AT=M
  if(op==='com')body=`<div class="row" role="group" aria-label="Filtro" style="gap:6px;margin-bottom:8px">${fb('','Tutte',AT.length+RQ.length)}${fb('att','🔧 Attività',AT.length)}${fb('rich','🙋 Richieste di intervento',RQ.length)}</div>`+list([...(cf!=='rich'?AT.sort((a,b)=>(a.man?1:0)-(b.man?1:0)||String(a.due||'').localeCompare(String(b.due||''))).map(atItem):[]),...(cf!=='att'?RQ.sort((a,b)=>(a.per?1:0)-(b.per?1:0)||urgSort(a,b)).map(rqItem):[])],'Nessuna attività comune.');
  const L=op==='com'?[l2,AT.length+RQ.length]:[l1,CP_.length];
  return `<div class="panel" style="margin-bottom:12px"><div class="mn-oh"><div class="row" style="gap:8px">${b('cp','🏭 Cambi produzione',l1)}${b('com','👥 Attività comuni',l2)}</div>${op?`<span class="muted" style="font-size:13px">${L[0]} da prendere in carico · ${L[1]-L[0]} in carico</span>`:''}</div>${op?`<div style="margin-top:10px">${body}</div>`:''}</div>`}
-function vCP(){const R=canCP(),all=M.cp||[],f=MN.cpF||'aperte',L=all.filter(x=>f==='tutte'||(f==='chiuse'?x.chiusa:!x.chiusa));
+function vCP(){const R=canCP(),all=cpL(),f=MN.cpF||'aperte',L=all.filter(x=>f==='tutte'||(f==='chiuse'?x.chiusa:!x.chiusa));
  const th='style="text-align:left;padding:5px 7px;border:1px solid var(--line);font-size:12px;background:var(--bg2,transparent);white-space:nowrap"',td='style="padding:4px 7px;border:1px solid var(--line);white-space:nowrap"';
  const tab=(k,lb,n)=>`<button aria-current="${f===k?'page':'false'}" onclick="MNX.cpF('${k}')">${lb} <span class="mn-n">${n}</span></button>`;
  const PL=PERS();
@@ -449,8 +454,8 @@ const CPX={
   if(!(M.cp||[]).length)return MNX.cpLoad('sov');
   ovl(`<div class="mn-oh"><h2>Nuovo piano cambi produzione</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div><p>Il file contiene <b>${P_.rows.length}</b> righe${P_.data?' (piano del '+fd(P_.data)+')':''}. Ci sono già <b>${M.cp.length}</b> righe caricate (${M.cp.filter(x=>!x.chiusa).length} aperte).</p><p class="muted">«Metti in coda» aggiunge le nuove righe a quelle esistenti. «Sovrascrivi» cancella tutto e inserisce il nuovo piano.</p><div class="row" style="justify-content:flex-end"><button class="btn" onclick="MNX.close()">Annulla</button><button class="btn" onclick="MNX.cpLoad('coda')">Metti in coda</button><button class="btn pri" onclick="MNX.cpLoad('sov')">Sovrascrivi</button></div>`)},
  cpLoad(m){const N=MN._cpN;if(!N)return;MN._cpN=null;if(m==='sov')M.cp=[];M.cp=M.cp||[];const g0=M.cp.length?Math.max(...M.cp.map(x=>x.grp||0))+1:0,o0=M.cp.length;
-  N.rows.forEach((r,k)=>M.cp.push({id:nid('cp'),...r,grp:g0+r.grp,ord:o0+k,per:null,presa:null,chiusa:null,chDa:null,car:tdy()}));
-  M.cpInfo={data:N.data||null,file:N.file,car:tdy(),da:me()};saveM();closeO();mt((m==='sov'?'Piano sovrascritto: ':'Messe in coda: ')+N.rows.length+' attività')},
+  const N0=N.rows.length;N.rows=N.rows.filter(cpOk);const NX=N0-N.rows.length;N.rows.forEach((r,k)=>M.cp.push({id:nid('cp'),...r,grp:g0+r.grp,ord:o0+k,per:null,presa:null,chiusa:null,chDa:null,car:tdy()}));
+  M.cpInfo={data:N.data||null,file:N.file,car:tdy(),da:me()};saveM();closeO();mt((m==='sov'?'Piano sovrascritto: ':'Messe in coda: ')+N.rows.length+' attività'+(NX?' ('+NX+' escluse: linea senza robot)':''))},
  cpPrendi(id){const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;if(x.per&&!sameP(x.per,me()))return mt('Già in carico a '+x.per);x.per=me();x.presa=tdy();saveM();refresh();mt('Presa in carico')},
  cpLascia(id){const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;x.per=null;x.presa=null;saveM();refresh();mt('Attività rilasciata')},
  cpPer(id,v){if(!canCP())return;const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;x.per=v||null;x.presa=v?tdy():null;saveM();refresh();mt(v?'Assegnata a '+v:'Tolto il nome')},
@@ -474,7 +479,7 @@ function vPers(){const RA=isR()||(typeof isAdm_==='function'&&isAdm_())||(typeof
  const F=(M.fatte||[]).filter(x=>R?(x.man||'')===(MN.pSel||''):sameP(x.man,me())||sameP(x.esec,me())).sort((a,b)=>a.chiusa<b.chiusa?1:-1);
  const fh=F.length?`<div class="mn-oh mn-sec"><h3>Completate <span class="mn-n">${F.length}</span></h3>${RA?`<button class="btn sm" onclick="MNX.togliFatte('${e_(MN.pSel||'')}')">Togli tutte</button>`:''}</div>${list(F.map(x=>item(x.parziale?'var(--warn)':'var(--ok)',`${e_(x.cod)} · ${e_(x.desc)}`,`${dot((x.parziale?'Chiusa in parte':'✓ Completata')+' il '+fd(x.chiusa),x.parziale?'var(--warn)':'var(--ok)')}${x.imp&&I(x.imp)?`<span>${e_(I(x.imp).cod)}${x.cmp?' › '+e_(x.cmp):''}</span>`:''}${x.esec&&x.esec!==x.man?`<span>da ${e_(x.esec)}</span>`:''}`,`<button class="btn sm" onclick="MNX.pdf('${x.y}','${x.id}')">PDF</button>${RA?`${!x.np?`<button class="btn sm" onclick="MNX.modFatta('${x.y}','${x.id}')">Modifica</button>`:''}<button class="btn sm" onclick="MNX.riapri('${x.y}','${x.id}')">${x.np?'Apri / modifica':'Riapri'}</button><button class="btn sm" onclick="MNX.togliFatta('${x.id}')">Togli</button>`:''}`)),'')}`:'';
  const SG0=M.ric.filter(r=>isSeg(r)&&!r.arch&&r.per&&(R?r.per===MN.pSel:sameP(r.per,me()))).sort(urgSort),SG=urgF(SG0,1);const sgh=SG0.length?`<div class="mn-oh mn-sec"><h3>Segnalazioni assegnate <span class="mn-n">${SG0.length}</span></h3></div>${urgBar(SG0)}${ricList(SG,true)}`:'';
- const CPm=(M.cp||[]).filter(x=>!x.chiusa&&x.per&&(R?x.per===MN.pSel:sameP(x.per,me()))),cpm=CPm.length?`<div class="mn-oh mn-sec"><h3>Attività comuni in carico <span class="mn-n">${CPm.length}</span></h3></div>${list(CPm.map(cpItem),'')}`:'';
+ const CPm=cpL().filter(x=>!x.chiusa&&x.per&&(R?x.per===MN.pSel:sameP(x.per,me()))),cpm=CPm.length?`<div class="mn-oh mn-sec"><h3>Attività comuni in carico <span class="mn-n">${CPm.length}</span></h3></div>${list(CPm.map(cpItem),'')}`:'';
  return `${cpBar()}<div class="${R?'grid2':''}">${side}<section>${sel}${cpm}<h3 style="margin-bottom:10px">${e_(nm(MN.pSel))} <span class="mn-n">${l.length}</span></h3>${l.length?split(l,RA):(F.length||SG.length?'':split(l,RA))}${sgh}${fh}</section></div>`}
 
 // --- Impianti (matrice e scheda)

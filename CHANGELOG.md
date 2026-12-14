@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.4.16 — 2026-12-14
+- Cambi produzione: esclusi quelli delle linee il cui impianto non ha un robot cartesiano o 6 assi.
+
 ## 3.4.15 — 2026-12-14
 - Ospiti con la sezione abilitata: vedono «Carico persone» e «Attività assegnate» di tutti (in sola lettura).
 - Cambi produzione nel calendario di Pianificazione alla «data inizio».
