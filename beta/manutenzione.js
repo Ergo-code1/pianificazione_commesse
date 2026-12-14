@@ -709,16 +709,17 @@ async function pdf(a,p,i,cmp){
  const need=h=>{if(y+h>280){doc.addPage();y=18}},line=()=>{doc.setDrawColor(210);doc.line(Mg,y,W-Mg,y);y+=6};
  doc.setFillColor(21,39,79);doc.rect(0,0,W,28,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Rapporto di intervento',Mg,13);
  doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(PT((p.cod||'')+' - '+(p.desc||'')),Mg,21);doc.text('Ergo Plan',W-Mg,13,{align:'right'});y=38;doc.setTextColor(29,35,33);
- const kv=[['Impianto',i],['Componente',cmp||'-'],['Procedura',(p.cod||'')+' - '+(p.desc||'')],['Riferimento normativo',p.norma||'-'],['Scadenza prevista',fd(a.due)],['Data esecuzione',a.chiusa?fd(a.chiusa):'Non ancora eseguita'],['Eseguita da',a.esec||a.man||'-'],['Esito',a.chiusa?'Completata':'Aperta'],...(a.np?[['Causale',a.caus||'-'],['Ore',String(a.ore??'-').replace('.',',')],['Ricambi',(a.ric||[]).map(r=>(r.cod?r.cod+' ':'')+r.desc+' x'+r.q).join(', ')||'-']]:[])];
+ const dsA=(p._d||(a.free&&a.free.desc)||(a._free&&a._free.desc)||'').trim();const kv=[['Impianto',i],['Componente',cmp||'-'],['Procedura',(p.cod||'')+' - '+(p.desc||'')],...(dsA&&!a.np?[['Descrizione',dsA]]:[]),['Riferimento normativo',p.norma||'-'],['Scadenza prevista',fd(a.due)],['Data esecuzione',a.chiusa?fd(a.chiusa):'Non ancora eseguita'],['Eseguita da',a.esec||a.man||'-'],['Esito',a.chiusa?'Completata':'Aperta'],...(a.np?[['Causale',a.caus||'-'],['Ore',String(a.ore??'-').replace('.',',')],['Ricambi',(a.ric||[]).map(r=>(r.cod?r.cod+' ':'')+r.desc+' x'+r.q).join(', ')||'-']]:[])];
  doc.setFontSize(10);kv.forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.text(k,Mg,y);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(PT(v),125);doc.text(t,Mg+50,y);y+=6*t.length});
  if(p.steps.length){y+=2;line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Passi della procedura',Mg,y);y+=7}doc.setFontSize(10);
  for(let k=0;k<p.steps.length;k++){const s=p.steps[k],t=doc.splitTextToSize(PT((k+1)+'. '+s.t),128);need(6*t.length+2);
-  pBox(doc,Mg,y,a.ok[k]);doc.setFont('helvetica','normal');doc.text(t,Mg+7,y);doc.setFont('helvetica','bold');a.ok[k]?doc.setTextColor(47,125,79):doc.setTextColor(196,66,26);
+  pBox(doc,Mg,y,a.ok[k]);doc.setFont('helvetica','bold');doc.text(t,Mg+7,y);doc.setFont('helvetica','bold');a.ok[k]?doc.setTextColor(47,125,79):doc.setTextColor(196,66,26);
   doc.text(a.ok[k]?'CONFERMATO':'NON CONFERMATO',W-Mg,y,{align:'right'});doc.setTextColor(29,35,33);y+=6*t.length;
+  if(s.i){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(70);for(const l of doc.splitTextToSize(PT(s.i),W-2*Mg-7)){need(4.4);doc.text(l,Mg+7,y-1.5);y+=4.4}doc.setTextColor(29,35,33);doc.setFontSize(10);y+=1}
   const imgs=(await Promise.all((a.foto[k]||[]).map(id=>blob('manutFoto',id)))).filter(Boolean);
   if(imgs.length){let x=Mg+5;need(42);for(const im of imgs){const pr=doc.getImageProperties(im.data),h=38,w=Math.min(60,h*pr.width/pr.height);if(x+w>W-Mg){x=Mg+5;y+=42;need(42)}doc.addImage(im.data,'JPEG',x,y,w,h);x+=w+4}y+=42}y+=1}
  y+=2;need(20);line();doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Note',Mg,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(10);
- const nt=doc.splitTextToSize(PT(a.note||(a._free&&a._free.desc)||'Nessuna nota'),W-2*Mg);need(6*nt.length);doc.text(nt,Mg,y);y+=6*nt.length+14;
+ const nt=doc.splitTextToSize(PT(a.note||'Nessuna nota'),W-2*Mg);need(6*nt.length);doc.text(nt,Mg,y);y+=6*nt.length+14;
  const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setFontSize(8);doc.setTextColor(120);doc.text('Generato il '+fd(tdy())+' - pagina '+k+'/'+n,W-Mg,290,{align:'right'})}
  doc.save(`${(i.split(' ')[0]||'impianto')}_${p.cod}_${a.chiusa||a.due}.pdf`.replace(/[^\w.-]+/g,'_'))}
 
@@ -1007,7 +1008,7 @@ async function spRun(){if(!isR())return mt('Solo admin o responsabile manutenzio
   for(const s of M.ass){if(!ids.includes(s.imp))continue;const p=P(s.proc);if(!p||p._miss||p.tipo==='evento'||!(+p.int)||(p.est&&!est))continue;const i=I(s.imp);if(!i||i.dism)continue;
    let d=!s.next||s.next<da?da:s.next,last=s.last,next=s.next,g=0,k=0;
    while(d<=a&&g++<400){const ch=wkP(d);if(ch>a)break;const mn=spMan(i,ch,man);
-    (add[ch.slice(0,4)]=add[ch.slice(0,4)]||[]).push({id:nid('a'),sim:1,vis:null,ass:s.id,imp:s.imp,comp:s.comp||null,proc:s.proc,due:d,man:mn,ok:p.steps.map(()=>true),foto:p.steps.map(()=>[]),note:'Simulata (manutenzioni passate)',chiusa:ch,esec:mn,parziale:0,_imp:i.cod+' '+i.nome,_cat:null,_cmp:CMP(s),_pcod:p.cod,_pdesc:p.desc,_norma:p.norma||'',_steps:p.steps.map(x=>({t:x.t,foto:x.foto}))});
+    (add[ch.slice(0,4)]=add[ch.slice(0,4)]||[]).push({id:nid('a'),sim:1,vis:null,ass:s.id,imp:s.imp,comp:s.comp||null,proc:s.proc,due:d,man:mn,ok:p.steps.map(()=>true),foto:p.steps.map(()=>[]),note:'Simulata (manutenzioni passate)',chiusa:ch,esec:mn,parziale:0,_imp:i.cod+' '+i.nome,_cat:null,_cmp:CMP(s),_pcod:p.cod,_pdesc:p.desc,_norma:p.norma||'',_steps:p.steps.map(x=>({t:x.t,foto:x.foto,i:x.i||''}))});
     last=ch;next=addM(p.tipo==='cal'?d:ch,p.int);d=next;k++;n++;if(!fI[i.id]||fI[i.id]>ch)fI[i.id]=ch}
    if(k){upd.push({id:s.id,last,next});M.att.forEach(x=>{if(x.ass===s.id&&!x.chiusa&&(!x.due||x.due<=a)&&!(x.ok||[]).some(Boolean))drop.add(x.id)})}}
   if(!n){MN._sp=0;return mt('Nessuna manutenzione da registrare nel periodo (procedure non ancora scadute o a evento)')}
@@ -1033,7 +1034,7 @@ async function mxImp(f){if(!isR())return mt('Solo admin o responsabile manutenzi
   if(!s){err.push('riga '+(k+2)+': ID non trovato');return}if(s.last){err.push('riga '+(k+2)+': già eseguita in Ergo Plan');return}
   if(ds.includes('X')){err.push('riga '+(k+2)+': data non valida');return}if(ds.some(d=>d>t)){err.push('riga '+(k+2)+': data futura');return}
   const p=P(s.proc),i=I(s.imp);if(!p||!i)return;const L=[...new Set(ds)].sort();const mn=String(r.Manutentore||'').trim()||null;
-  L.forEach(ch=>{(add[ch.slice(0,4)]=add[ch.slice(0,4)]||[]).push({id:nid('a'),xls:1,vis:null,ass:s.id,imp:s.imp,comp:s.comp||null,proc:s.proc,due:ch,man:mn,ok:p.steps.map(()=>true),foto:p.steps.map(()=>[]),note:'',chiusa:ch,esec:mn||'',parziale:0,_imp:i.cod+' '+i.nome,_cat:null,_cmp:CMP(s),_pcod:p.cod,_pdesc:p.desc,_norma:p.norma||'',_steps:p.steps.map(x=>({t:x.t,foto:x.foto}))});n++});
+  L.forEach(ch=>{(add[ch.slice(0,4)]=add[ch.slice(0,4)]||[]).push({id:nid('a'),xls:1,vis:null,ass:s.id,imp:s.imp,comp:s.comp||null,proc:s.proc,due:ch,man:mn,ok:p.steps.map(()=>true),foto:p.steps.map(()=>[]),note:'',chiusa:ch,esec:mn||'',parziale:0,_imp:i.cod+' '+i.nome,_cat:null,_cmp:CMP(s),_pcod:p.cod,_pdesc:p.desc,_norma:p.norma||'',_steps:p.steps.map(x=>({t:x.t,foto:x.foto,i:x.i||''}))});n++});
   const last=L[L.length-1];upd.push({id:s.id,last,next:p.tipo==='evento'?s.next:addM(last,p.int),evt:p.tipo==='evento'?false:s.evt,first:L[0]})});
  if(!n)return mt('Nessuna data da importare'+(err.length?' · '+err.length+' righe scartate':''));
  if(!confirm('Importare '+n+' manutenzioni eseguite su '+upd.length+' procedure?'+(err.length?'\n\nScartate '+err.length+' righe:\n'+err.slice(0,12).join('\n'):'')+'\n\nLe scadenze vengono ricalcolate; le attività non iniziate pianificate prima della nuova scadenza vengono tolte (ripianificale con «Pianificazione automatica»).'))return;
@@ -1497,7 +1498,7 @@ window.MNX={betaMenu(){if(!isR())return mt('Solo il responsabile manutenzione');
  async chiudi(part){const a=M.att.find(x=>x.id===MN.ex),p=PA(a),s=M.ass.find(x=>x.id===a.ass),i=IA(a);{const ne=document.getElementById('mnNote');if(ne&&!ne.disabled)a.note=ne.value}
   const fatto=k=>a.ok[k]&&(!p.steps[k].foto||(a.foto[k]||[]).length),orig=a.sub||p.steps.map((x,k)=>k),miss=orig.filter((o,k)=>!fatto(k));
   if(part){if(!miss.length)part=0;else a.ok=a.ok.map((v,k)=>fatto(k))}
-  const c={...a,parziale:part?1:0,_mancanti:part?p.steps.filter((x,k)=>!fatto(k)).map(x=>x.t):null,chiusa:MN._cd||(()=>{const v=(document.getElementById('mnExD')||{}).value;return v&&v<=tdy()?v:tdy()})(),esec:MN._ce||me(),_imp:a.imp?i.cod+' '+i.nome:'',_cat:a.cat||null,_cmp:CMP(a),_pcod:a.free?'Attività':p.cod,_pdesc:p.desc,_free:a.free||null,_norma:p.norma,_steps:p.steps.map(x=>({t:x.t,foto:x.foto}))};const y=c.chiusa.slice(0,4);
+  const c={...a,parziale:part?1:0,_mancanti:part?p.steps.filter((x,k)=>!fatto(k)).map(x=>x.t):null,chiusa:MN._cd||(()=>{const v=(document.getElementById('mnExD')||{}).value;return v&&v<=tdy()?v:tdy()})(),esec:MN._ce||me(),_imp:a.imp?i.cod+' '+i.nome:'',_cat:a.cat||null,_cmp:CMP(a),_pcod:a.free?'Attività':p.cod,_pdesc:p.desc,_free:a.free||null,_norma:p.norma,_steps:p.steps.map(x=>({t:x.t,foto:x.foto,i:x.i||''}))};const y=c.chiusa.slice(0,4);
   try{const arr=await storico(y,true);arr.push(c);await saveYm(y)}catch(er){return mt('Chiusura non salvata: '+FB.err(er))}
   M.att=M.att.filter(x=>x.id!==a.id);if(!(M.anni||[]).includes(y))(M.anni=M.anni||[]).push(y);
   (M.fatte=M.fatte||[]).push({id:c.id,y,imp:a.imp||null,man:a.man||c.esec,esec:c.esec,chiusa:c.chiusa,parziale:part?1:0,cod:c._pcod,desc:c._pdesc,cmp:CMP(a)});
@@ -1510,7 +1511,7 @@ window.MNX={betaMenu(){if(!isR())return mt('Solo il responsabile manutenzione');
  procPdf(id){const q=(MN.f.q||'').toLowerCase();if(id){const p=M.proc.find(x=>x.id===id);return p&&procPdf([p],p.cod+'_'+p.desc)}procPdf(M.proc.filter(p=>!q||(p.cod+' '+p.desc).toLowerCase().includes(q)).sort(byCod),'Procedure_'+tdy())},
  procPdfG(gid){const q=(MN.f.q||'').toLowerCase(),hit=p=>!q||(p.cod+' '+p.desc).toLowerCase().includes(q),inT=new Set(M.tipi.flatMap(t=>t.procs)),t=M.tipi.find(x=>x.id===gid);const l=(t?t.procs.map(id=>M.proc.find(p=>p.id===id)).filter(Boolean):M.proc.filter(p=>!inT.has(p.id))).filter(hit).sort(byCod);procPdf(l,'Procedure_'+(t?t.nome:'altre'))},
  pdfOpen(){const a=M.att.find(x=>x.id===MN.ex),ne=document.getElementById('mnNote');if(ne&&!ne.disabled)a.note=ne.value;const p=PA(a),i=IA(a);pdf(a,p,a.imp?i.cod+' '+i.nome+(i.cli?' ('+i.cli+')':''):'—',CMP(a))},
- async pdf(y,id){const a=(await storico(y)).find(x=>x.id===id);if(!a)return;const p={cod:a._pcod,desc:a._pdesc,norma:a._norma,steps:a._steps||P(a.proc)?.steps||[],_d:a._free?.desc};const i=I(a.imp);pdf(a,p,a._imp+(i&&i.cli?' ('+i.cli+')':''),a._cmp)},
+ async pdf(y,id){const a=(await storico(y)).find(x=>x.id===id);if(!a)return;const p={cod:a._pcod,desc:a._pdesc,norma:a._norma,steps:(()=>{const cur=(a._free&&a._free.steps)||P(a.proc)?.steps||[],st=a._steps||cur;return st.map(x=>x.i?x:{...x,i:(cur.find(c=>c.t===x.t)||{}).i||''})})(),_d:a._free?.desc};const i=I(a.imp);pdf(a,p,a._imp+(i&&i.cli?' ('+i.cli+')':''),a._cmp)},
  xls(){if(!window.XLSX)return mt('Excel non disponibile');const rows=(MN._sto||[]).map(a=>({Data:fd(a.chiusa),Impianto:a._imp,Cliente:I(a.imp)?.cli||'',Componente:a._cmp,Procedura:a._pcod,Descrizione:a._pdesc,'Eseguita da':a.esec,'Passi confermati':a.ok.filter(Boolean).length+'/'+a.ok.length,Foto:a.foto.flat().length,Note:a.xls?'':a.note}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Interventi '+MN.anno);XLSX.writeFile(wb,'Manutenzioni_'+MN.anno+'.xlsx')}
 };
