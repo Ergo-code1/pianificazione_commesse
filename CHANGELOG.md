@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.14 — 2026-12-14
+- Interventi fatti: pulsante «Modifica» (eseguita da, passi, note) senza cambiare date e scadenze.
+- Rapporto PDF: nelle note compaiono anche le segnalazioni inserite durante l'attività.
+
 ## 3.4.13 — 2026-12-14
 - «Fornitore esterno» selezionabile in «Eseguita da» (chiusura attività, segna come fatta, interventi non programmati).
 
