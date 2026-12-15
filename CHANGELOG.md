@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.5.0 — 2026-12-15
+- Tema Chiaro / Scuro / Auto (pulsante in testata, preferenza per dispositivo).
+- Nuovo reparto «Produzione» con Pianificazione, Carico persone, Attività assegnate, Segnalazioni, Storico; «Cambi produzione» spostati qui.
+- Cambi produzione: colonna «Montastampi» accanto a «Manutentore»; le linee senza robot restano visibili ma si assegna solo il montastampi (in manutenzione arrivano solo i cambi delle linee con robot).
+- Visualizzatori/pianificatori senza reparto: possono avere qualunque sezione in «Vede anche».
+- Pianificazione manutenzioni: visualizzatori/pianificatori trascinano o eliminano i cambi produzione; i responsabili trascinano i lavori per ripianificarli.
+
 ## 3.4.17 — 2026-12-15
 - Ingegneria, Attività assegnate: pulsante «Note / foto» su ogni attività per inserire note (autore e data) e allegare foto.
 
