@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.10 — 2026-12-15
+- Produzione › Attività assegnate: elenco dei montastampi sempre visibile (anche su computer).
+
 ## 3.5.9 — 2026-12-15
 - Tolto il pulsante di importazione; le 15 persone di Montaggio stampi vengono inserite una volta sola nel reparto Produzione (con accesso) alla prima apertura dell'amministratore.
 
