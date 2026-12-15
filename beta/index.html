@@ -438,7 +438,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.5.5';
+const VERSIONE='3.5.6';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -544,7 +544,8 @@ function render0(){
  $('#logout').onclick=()=>FB.logout();$('#acct').onclick=()=>accountSheet();{const TH={light:'☀️ Chiaro',dark:'🌙 Scuro',auto:'🌓 Auto'},nx={light:'dark',dark:'auto',auto:'light'};let th='light';try{th=localStorage.getItem('ep-theme')||'light'}catch(e){}const ap=()=>{if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',th);$('#themeb').textContent=TH[th]||TH.light};ap();$('#themeb').onclick=()=>{th=nx[th]||'light';try{localStorage.setItem('ep-theme',th)}catch(e){}ap()}}
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;(S.lastT=S.lastT||{})[cg.id]=S.tab;render()});
  setTimeout(()=>{if(S._fq){S._fq=0;const f=document.getElementById('pfQ');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}},0);
- {const VG=GR.filter(g=>g.id!=='set');if(!isAdm_()&&nrU(S.user.nome,S.user.perm)&&!S._repSel&&VG.length>1){$('#view').innerHTML=`<section class="panel" style="max-width:520px;margin:24px auto;display:grid;gap:12px"><h2>Quale reparto vuoi vedere?</h2><div class="muted">Potrai cambiarlo in qualsiasi momento dalle schede in alto.</div><div style="display:grid;gap:8px">${VG.map(g=>`<button class="btn pri" data-rsel="${esc(g.id)}" style="padding:14px;font-size:16px">${esc(g.l)}</button>`).join('')}</div></section>`;document.querySelectorAll('[data-rsel]').forEach(b=>b.onclick=()=>{const g=GR.find(x=>x.id===b.dataset.rsel);S._repSel=1;S.grp=g.id;S.tab=g.t[0][0];S.curE=g.ente!=null?g.ente:null;render()});return}}
+ {const VG=GR.filter(g=>g.id!=='set'),st=(S.user.perm||{}).start;if(!isAdm_()&&nrU(S.user.nome,S.user.perm)&&!S._repSel&&st){const g=VG.find(x=>x.t.some(t=>t[0]===st));if(g){S._repSel=1;S.grp=g.id;S.tab=st;S.curE=g.ente!=null?g.ente:null;return render()}}
+ if(!isAdm_()&&nrU(S.user.nome,S.user.perm)&&!S._repSel&&VG.length>1){$('#view').innerHTML=`<section class="panel" style="max-width:520px;margin:24px auto;display:grid;gap:12px"><h2>Quale reparto vuoi vedere?</h2><div class="muted">Potrai cambiarlo in qualsiasi momento dalle schede in alto.</div><div style="display:grid;gap:8px">${VG.map(g=>`<button class="btn pri" data-rsel="${esc(g.id)}" style="padding:14px;font-size:16px">${esc(g.l)}</button>`).join('')}</div></section>`;document.querySelectorAll('[data-rsel]').forEach(b=>b.onclick=()=>{const g=GR.find(x=>x.id===b.dataset.rsel);S._repSel=1;S.grp=g.id;S.tab=g.t[0][0];S.curE=g.ente!=null?g.ente:null;render()});return}}
  (({commesse:vCommesse,persone:vPersone,gantt:vGantt,fest:vFest,master:vMaster,ore:vOre,eventi:vEventi,imp:vImp})[S.tab]||vManut)();
 }
 
@@ -873,6 +874,7 @@ function permHtml(u){const x=S.utenti[u];if(!x)return'';if(!isAdm_()&&(x.nome===
  <div class="pgrp"><b>Può</b><div class="perm">${cb('add','aggiungere attività a tutti')}${cb('edit','modificare ed eliminare attività')}${cb('commesse','creare commesse')}</div></div>
  <div class="pgrp"><b>Richiesta intervento · pianificatore · ospite</b><div class="muted" style="font-size:12px">Vede solo le pagine spuntate ma in manutenzione può solo inserire richieste di intervento (ricordati di dargli «Segnalazioni» in «Vede anche»).</div><div class="perm">${cb('rich','Solo richiesta intervento')}${cb('pianif','Pianificatore: aggiunge e modifica i cambi produzione')}${cb('ospite','Ospite: non compare nelle assegnazioni dei lavori')}</div></div>
  <details class="pgrp" ${dk(x.nome+'|af')}><summary><b>Può aggiungere attività anche a</b> <span class="muted">${nAf?nAf+' persone':'nessuno'}</span></summary><div class="perm pcols">${af.map(n=>`<label><input type="checkbox" data-addfor="${esc(u)}|${esc(n)}" ${(p.addFor||{})[n]?'checked':''}> ${esc(n)}</label>`).join('')}</div></details>
+ ${nrU(x.nome,p)?`<div class="pgrp"><b>All'avvio apre</b><div class="evf"><label>Sezione<select data-start="${esc(u)}"><option value="">— chiede il reparto —</option>${SEZ.filter(([k])=>nrVis(p)[k]).map(([k,l])=>`<option value="${k}" ${p.start===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label></div></div>`:''}
  <details class="pgrp" ${dk(x.nome+'|vis')}><summary><b>Vede anche</b> <span class="muted">${nV?nV+' sezioni di altri reparti':'solo il suo reparto'}</span></summary><div class="perm">${SEZG(other).map(([g,L])=>`<span class="muted psub">${g}</span>`+L.map(([k,l])=>`<label><input type="checkbox" data-vis="${esc(u)}|${k}" ${(nrU(x.nome,p)?nrVis(p):(p.vis||{}))[k]?'checked':''}> ${l}</label>`).join('')).join('')}</div></details>`}
 const pfOk=p=>{const PF=S.pf||{};const e=pEnte(p);return(!PF.e||(PF.e==='__no'?!e:e===PF.e))&&(!PF.q||p.toLowerCase().includes(PF.q.toLowerCase()))};
 const OPEN=new Set();const dk=k=>`data-pk="${esc(k)}" ${OPEN.has(k)?'open':''} ontoggle="this.open?OPEN.add(this.dataset.pk):OPEN.delete(this.dataset.pk)"`;
@@ -885,6 +887,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
  if(t&&t.dataset&&t.dataset.respof){const [u,e]=t.dataset.respof.split('|');const x=S.utenti[u];if(!x)return;const pm=x.perm||(x.perm={});const h=pm.respOf||(pm.respOf={});if(t.checked)h[e]=true;else delete h[e];render()}
  if(t&&t.dataset&&t.dataset.addfor){const [u,n]=t.dataset.addfor.split('|');const x=S.utenti[u];if(!x)return;const pm=x.perm||(x.perm={});const h=pm.addFor||(pm.addFor={});if(t.checked)h[n]=true;else delete h[n];render()}
  if(t&&t.dataset&&t.dataset.vis){const [u,k]=t.dataset.vis.split('|');const x=S.utenti[u];if(!x)return;const pm=x.perm||(x.perm={});if(nrU(x.nome,pm)&&!pm.visV){pm.vis={...nrVis(pm)};pm.visV=1}const h=pm.vis||(pm.vis={});if(t.checked)h[k]=true;else delete h[k];render()}
+ if(t&&t.dataset&&t.dataset.start){const x=S.utenti[t.dataset.start];if(!x)return;const pm=x.perm||(x.perm={});if(t.value)pm.start=t.value;else delete pm.start;render()}
  if(t&&t.dataset&&t.dataset.area){const p=t.dataset.area;S.pInfo=S.pInfo||{};(S.pInfo[p]=S.pInfo[p]||{}).area=t.value;render()}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.perm){const [u,k]=t.dataset.perm.split('|');if(!S.utenti[u])return;(S.utenti[u].perm||(S.utenti[u].perm={}))[k]=t.checked;if(k==='ospite'){const n=S.utenti[u].nome;S.pInfo=S.pInfo||{};const pi=S.pInfo[n]||(S.pInfo[n]={});if(t.checked)pi.ospite=true;else delete pi.ospite}render()}});
 function toastP(t){if(typeof toast==='function')return toast(t);let el=document.getElementById('toastP');if(!el){el=document.createElement('div');el.id='toastP';el.className='toastp';document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3000)}
@@ -1205,7 +1208,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 </script>
 <script>window.epTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.tapMenu&&MNX.tapMenu()}}})();</script>
 <script>window.betaTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.betaMenu&&MNX.betaMenu()}}})();</script>
-<script src="manutenzione.js?v=3.5.5b6"></script>
+<script src="manutenzione.js?v=3.5.6b6"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";

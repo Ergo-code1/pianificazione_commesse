@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.6 — 2026-12-15
+- Utenti senza reparto: nei permessi «All'avvio apre» sceglie la sezione che si apre all'avvio (se vuota, chiede il reparto).
+
 ## 3.5.5 — 2026-12-15
 - Utenti senza reparto (visualizzatori/pianificatori): all'apertura scelgono il reparto da visualizzare.
 
