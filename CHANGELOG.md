@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.9 — 2026-12-15
+- Tolto il pulsante di importazione; le 15 persone di Montaggio stampi vengono inserite una volta sola nel reparto Produzione (con accesso) alla prima apertura dell'amministratore.
+
 ## 3.5.8 — 2026-12-15
 - Persone e accessi: pulsante per importare le persone di «Montaggio stampi» da Turni e ferie nel reparto Produzione, con creazione degli accessi.
 
