@@ -488,6 +488,17 @@ const CPX={
  cpApri(id){const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;if(canCP())return MNX.cpEd(id);
   ovl(`<div class="mn-oh"><h2>Cambio produzione</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div><div><b>Linea ${e_(cpR(x.ris))} · ${e_(x.prod||'')}</b><div class="muted">${x.ini?fd(x.ini):''}${x.fin&&x.fin!==x.ini?' → '+fd(x.fin):''}${x.per?' · manutentore '+e_(x.per):''}${x.mon?' · montastampi '+e_(x.mon):''}</div></div>${canCPM()?`<div class="evf"><label>Data inizio<input type="date" id="mnCPd" value="${x.ini||''}"></label></div>`:''}<div class="row" style="justify-content:flex-end">${canCPM()?`<button class="btn" onclick="MNX.cpDel('${x.id}')">Elimina</button><button class="btn pri" onclick="(v=>v&&MNX.drop('cp|${x.id}',v))(document.getElementById('mnCPd').value);MNX.close()">Salva data</button>`:`<button class="btn" onclick="MNX.close()">Chiudi</button>`}</div>`)},
  pMese(k){const m=MN.pm||tdy().slice(0,7);if(!k){MN.pm=tdy().slice(0,7)}else{const [y,mo]=m.split('-').map(Number);const d=new Date(y,mo-1+k,1);MN.pm=isoL(d).slice(0,7)}draw()},
+ async impMS(btn){if(!(typeof isAdm_==='function'&&isAdm_()))return mt('Solo l\'amministratore');mt('Leggo Turni e ferie…');let x;
+  try{x=await window.FBM.tfRead()}catch(er){if(er&&er.code==='tf-login'){if(!await tfLogin())return;try{x=await window.FBM.tfRead()}catch(e2){return mt('Turni non leggibili: '+FB.err(e2))}}else return mt('Turni non leggibili: '+FB.err(er))}
+  const tc=n=>String(n||'').replace(/_/g,' ').trim().toLowerCase().replace(/\s+/g,' ').replace(/(^|[\s'-])\S/g,c=>c.toUpperCase());
+  const L=[...new Set(Object.values((x&&x.p)||{}).filter(r=>/montagg/i.test(r.rep||'')&&/stamp/i.test(r.rep||'')).map(r=>tc(r.n)).filter(Boolean))];
+  if(!L.length)return mt('Nessuna persona del reparto «Montaggio stampi» nel riepilogo di Turni e ferie');
+  const E=PRODE();if(!S.enti.includes(E))S.enti.push(E);const nu=L.filter(n=>!S.persone.some(p=>sameP(p,n)));
+  if(!confirm('Montaggio stampi ('+L.length+'):\n'+L.join('\n')+'\n\nNuove da creare: '+nu.length+'. Tutte vanno nel reparto '+E+' e ricevono l\'accesso (password 123). Procedo?'))return;
+  btn&&(btn.disabled=true);let ok=0,ko=[];
+  for(const n0 of L){const n=S.persone.find(p=>sameP(p,n0))||n0;if(!S.persone.includes(n))S.persone.push(n);S.pInfo=S.pInfo||{};const i=S.pInfo[n]||(S.pInfo[n]={});i.ente=E;
+   if(!Object.values(S.utenti||{}).some(u=>u.nome===n)){try{await FB.creaAccesso(n);ok++}catch(er){ko.push(n+': '+(er.message||er))}}}
+  btn&&(btn.disabled=false);render();mt(ok+' accessi creati'+(ko.length?' · non riusciti: '+ko.length:''));if(ko.length)alert('Accessi non creati:\n'+ko.join('\n'))},
  psF(k){MN.psF=k;draw()},
  psNew(){ovl(`<div class="mn-oh"><h2>Nuova segnalazione produzione</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div><div class="evf"><label>Linea<input id="mnPSl" placeholder="es. 0007"></label><label>Segnalazione<textarea id="mnPSd" rows="3"></textarea></label></div><div class="row" style="justify-content:flex-end"><button class="btn" onclick="MNX.close()">Annulla</button><button class="btn pri" onclick="MNX.psOk()">Salva</button></div>`)},
  psOk(){const d=document.getElementById('mnPSd').value.trim();if(!d)return mt('Scrivi la segnalazione');M.pseg=M.pseg||[];M.pseg.push({id:nid('ps'),lin:cpR(document.getElementById('mnPSl').value.trim()),desc:d,da:me(),data:tdy(),arch:null});saveM();closeO();mt('Segnalazione salvata')},
@@ -1591,6 +1602,6 @@ window.MNX={betaMenu(){if(!isR())return mt('Solo il responsabile manutenzione');
 };
 Object.assign(window.MNX,APX);
 Object.assign(window.MNX,CPX);
-{const OKRO=new Set(['psF','psNew','psOk','pMese','pPSel','cpApri','f','anno','anno2','pSel','meseSel','plMese','plAnno','mese','segNew','segOk','segEd','close','cpTog','cpK','cpF','comF','uF','pz','pzS','pzX','pzAll','pzReset','sortI','q','reset','tabS','apriImp','impBack','viewBlob','showD','viewDocId','viewDoc','pdfOpen','pdf','noteT','procPdf','procPdfG','xls','diag','itTg','itOp','win','idx','spOpen','tapMenu']);
+{const OKRO=new Set(['impMS','psF','psNew','psOk','pMese','pPSel','cpApri','f','anno','anno2','pSel','meseSel','plMese','plAnno','mese','segNew','segOk','segEd','close','cpTog','cpK','cpF','comF','uF','pz','pzS','pzX','pzAll','pzReset','sortI','q','reset','tabS','apriImp','impBack','viewBlob','showD','viewDocId','viewDoc','pdfOpen','pdf','noteT','procPdf','procPdfG','xls','diag','itTg','itOp','win','idx','spOpen','tapMenu']);
  Object.keys(window.MNX).forEach(k=>{const fn=window.MNX[k];if(typeof fn!=='function'||OKRO.has(k))return;window.MNX[k]=function(...a){if(isRO()&&!((/^cp|^drop$|^pMese$/.test(k))&&canCPM()))return mt('Puoi solo inserire richieste di intervento');return fn.apply(this,a)}})}
 })();

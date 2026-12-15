@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.8 — 2026-12-15
+- Persone e accessi: pulsante per importare le persone di «Montaggio stampi» da Turni e ferie nel reparto Produzione, con creazione degli accessi.
+
 ## 3.5.7 — 2026-12-15
 - Produzione › Segnalazioni: elenco proprio della produzione; le segnalazioni della manutenzione restano solo in manutenzione.
 
