@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.5.1 — 2026-12-15
+- Corretto blocco all'accesso («Accesso in corso…») introdotto nella 3.5.0.
+- Note e foto delle attività di ingegneria: ora vengono salvate davvero.
+
 ## 3.5.0 — 2026-12-15
 - Tema Chiaro / Scuro / Auto (pulsante in testata, preferenza per dispositivo).
 - Nuovo reparto «Produzione» con Pianificazione, Carico persone, Attività assegnate, Segnalazioni, Storico; «Cambi produzione» spostati qui.

@@ -438,7 +438,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.5.0';
+const VERSIONE='3.5.1';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -530,7 +530,7 @@ function render0(){
  S.commesse.forEach(cCalc);try{syncPrio()}catch(e){}
  if(!S.user){renderLogin();return}
  const isAdm=S.user.ruolo==='admin';
- if(isAdm&&!S.enti.some(e=>/produz/i.test(e))&&!(S.repSez||{}).__prod){S.enti.push('Produzione');(S.repSez=S.repSez||{}).__prod=1;save()}
+ if(isAdm&&!S.enti.some(e=>/produz/i.test(e))&&!(S.repSez||{}).__prod){S.enti.push('Produzione');(S.repSez=S.repSez||{}).__prod=1}
  const GR=groups();let cg=GR.find(g=>g.id===S.grp&&g.t.some(t=>t[0]===S.tab))||GR.find(g=>g.id===S.grp)||GR.find(g=>g.t.some(t=>t[0]===S.tab))||GR[0];
  if(cg&&!cg.t.some(t=>t[0]===S.tab))S.tab=S.tab==='persone'&&cg.t.some(t=>t[0]==='mpers')?'mpers':cg.t[0][0];S.grp=cg&&cg.id;if(cg&&isAdm_()){const want=cg.ente!=null?cg.ente:'*';if(S.admEnte!==want)S.admEnte=want}else if(cg)S.curE=cg.ente!=null?cg.ente:null;
  $('#app').innerHTML=`<header class="top"><div><h1 onclick="window.betaTap&&betaTap()">Ergo Plan Beta <span class="rev">v${VERSIONE}</span></h1><div class="muted">Dati condivisi</div></div>
@@ -646,13 +646,13 @@ function aNF(id){const a=findAtt(id);if(!a)return;const cc=S.commesse.find(c=>c.
   <div class="rh" style="margin:0">Foto (${ft.length})</div><div class="row" id="nfPh" style="flex-wrap:wrap;gap:8px">${ft.map(x=>`<span style="display:grid;gap:2px;width:110px"><a href="#" data-nfv="${x.id}"><img data-nfi="${x.id}" alt="Foto" style="width:110px;height:110px;object-fit:cover;border-radius:6px;background:var(--line)"></a><span class="muted" style="font-size:10px">${esc(x.by)} · ${fdt(x.d)}</span>${cd(x)?`<button class="btn sm" data-nfdf="${x.id}">Elimina</button>`:''}</span>`).join('')||'<span class="muted">Nessuna foto.</span>'}</div>
   <div class="row">${cw?`<label class="btn sm">📷 Aggiungi foto<input id="nfF" type="file" accept="image/*" multiple hidden></label>`:''}<span style="flex:1"></span><button class="btn sm" id="nfX">Chiudi</button></div></div>`;
   o.querySelector('#nfX').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};
-  const ad=o.querySelector('#nfAdd');ad&&(ad.onclick=()=>{const t=o.querySelector('#nfT').value.trim();if(!t)return;(a.nt=a.nt||[]).push({id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),by:me,d:now(),t});save();render();toastP('Nota salvata');draw()});
-  o.querySelectorAll('[data-nfdn]').forEach(b=>b.onclick=()=>{if(!confirm('Eliminare la nota?'))return;a.nt=a.nt.filter(x=>x.id!==b.dataset.nfdn);save();render();draw()});
-  o.querySelectorAll('[data-nfdf]').forEach(b=>b.onclick=()=>{if(!confirm('Eliminare la foto?'))return;const fid=b.dataset.nfdf;a.ft=a.ft.filter(x=>x.id!==fid);window.FBM.delBlob('manutFoto',fid).catch(()=>{});save();render();draw()});
+  const ad=o.querySelector('#nfAdd');ad&&(ad.onclick=()=>{const t=o.querySelector('#nfT').value.trim();if(!t)return;(a.nt=a.nt||[]).push({id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),by:me,d:now(),t});render();toastP('Nota salvata');draw()});
+  o.querySelectorAll('[data-nfdn]').forEach(b=>b.onclick=()=>{if(!confirm('Eliminare la nota?'))return;a.nt=a.nt.filter(x=>x.id!==b.dataset.nfdn);render();draw()});
+  o.querySelectorAll('[data-nfdf]').forEach(b=>b.onclick=()=>{if(!confirm('Eliminare la foto?'))return;const fid=b.dataset.nfdf;a.ft=a.ft.filter(x=>x.id!==fid);window.FBM.delBlob('manutFoto',fid).catch(()=>{});render();draw()});
   o.querySelectorAll('[data-nfv]').forEach(l=>l.onclick=async e=>{e.preventDefault();const d=await nfGet(l.dataset.nfv);if(d){const w=window.open();w&&(w.document.body.innerHTML='<img src="'+d+'" style="max-width:100%">')}});
   const f=o.querySelector('#nfF');f&&(f.onchange=async()=>{const L=[...f.files];if(!L.length)return;toastP('Caricamento '+L.length+' foto…');let ok=0;
    for(const fl of L){try{const data=await nfImg(fl),fid='ef'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await window.FBM.putBlob('manutFoto',fid,{data,eng:1,att:String(a.id),anno:todayL().slice(0,4)});NFB[fid]=data;(a.ft=a.ft||[]).push({id:fid,by:me,d:now()});ok++}catch(er){toastP('Foto non salvata: '+(er.message||er))}}
-   save();render();if(ok)toastP(ok+' foto salvate');draw()});
+   render();if(ok)toastP(ok+' foto salvate');draw()});
   for(const x of ft){nfGet(x.id).then(d=>{const im=o.querySelector(`[data-nfi="${x.id}"]`);if(im&&d)im.src=d})}};
  draw()}
 
@@ -1202,7 +1202,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 </script>
 <script>window.epTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.tapMenu&&MNX.tapMenu()}}})();</script>
 <script>window.betaTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.betaMenu&&MNX.betaMenu()}}})();</script>
-<script src="manutenzione.js?v=3.5.0b6"></script>
+<script src="manutenzione.js?v=3.5.1b6"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
