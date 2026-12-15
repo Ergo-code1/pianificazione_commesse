@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.4 — 2026-12-15
+- Visualizzatori/pianificatori senza reparto: tolta la scheda «Il mio lavoro»; in «Attività assegnate» vedono tutte le persone con le loro attività (sola lettura, note e foto consultabili).
+
 ## 3.5.3 — 2026-12-15
 - Persone e accessi (amministratore): elenco sempre completo, comprese le persone senza reparto; si filtra con «Reparto».
 
