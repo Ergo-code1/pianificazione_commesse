@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.3 — 2026-12-15
+- Persone e accessi (amministratore): elenco sempre completo, comprese le persone senza reparto; si filtra con «Reparto».
+
 ## 3.5.2 — 2026-12-15
 - Visualizzatori/pianificatori senza reparto: tornano a vedere le sezioni di prima (ingegneria + «Vede anche»); da «Vede anche» si possono togliere o aggiungere tutte.
 
