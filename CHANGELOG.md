@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.2 — 2026-12-15
+- Visualizzatori/pianificatori senza reparto: tornano a vedere le sezioni di prima (ingegneria + «Vede anche»); da «Vede anche» si possono togliere o aggiungere tutte.
+
 ## 3.5.1 — 2026-12-15
 - Corretto blocco all'accesso («Accesso in corso…») introdotto nella 3.5.0.
 - Note e foto delle attività di ingegneria: ora vengono salvate davvero.
