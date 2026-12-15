@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.7 — 2026-12-15
+- Produzione › Segnalazioni: elenco proprio della produzione; le segnalazioni della manutenzione restano solo in manutenzione.
+
 ## 3.5.6 — 2026-12-15
 - Utenti senza reparto: nei permessi «All'avvio apre» sceglie la sezione che si apre all'avvio (se vuota, chiede il reparto).
 
