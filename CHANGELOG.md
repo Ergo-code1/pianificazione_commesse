@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.4.17 — 2026-12-15
+- Ingegneria, Attività assegnate: pulsante «Note / foto» su ogni attività per inserire note (autore e data) e allegare foto.
+
 ## 3.4.16 — 2026-12-14
 - Cambi produzione: esclusi quelli delle linee il cui impianto non ha un robot cartesiano o 6 assi.
 
