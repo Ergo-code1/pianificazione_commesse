@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.11 — 2026-12-15
+- Produzione › Attività assegnate: stessa impaginazione della manutenzione (elenco persone a lato con «Da assegnare», barra dei cambi da prendere in carico, completati).
+
 ## 3.5.10 — 2026-12-15
 - Produzione › Attività assegnate: elenco dei montastampi sempre visibile (anche su computer).
 
