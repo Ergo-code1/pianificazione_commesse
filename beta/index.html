@@ -438,7 +438,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.5.14';
+const VERSIONE='3.6.0';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -493,14 +493,14 @@ function statoPill(a){
  if(a.stato==='in corso')return'<span class="pill p-run">In corso</span>';
  return a.attiva?'<span class="pill p-ok">Attiva</span>':'<span class="pill p-off">Non attiva</span>';}
 
-const SEZ=[['commesse','Commesse'],['persone','Attività assegnate'],['gantt','Gantt'],['ore','Ore'],['eventi','Eventi'],['master','Masterplan'],['manut','Pianificazione manutenzioni'],['mcar','Carico persone'],['mpers','Attività manutenzione'],['mimp','Impianti'],['mric','Segnalazioni'],['msto','Storico manutenzioni'],['mpar','Pareto non programmati'],['ppian','Pianificazione produzione'],['pcar','Carico montastampi'],['ppers','Attività produzione'],['pric','Segnalazioni produzione'],['psto','Storico produzione'],['mcp','Cambi produzione']];
+const SEZ=[['commesse','Commesse'],['persone','Attività assegnate'],['gantt','Gantt'],['ore','Ore'],['eventi','Eventi'],['master','Masterplan'],['manut','Pianificazione manutenzioni'],['mcar','Carico persone'],['mpers','Attività manutenzione'],['mimp','Impianti'],['mric','Segnalazioni'],['msto','Storico manutenzioni'],['mpar','Pareto non programmati'],['isg','Segnalazioni (ingegneria)'],['ppian','Pianificazione produzione'],['pcar','Carico montastampi'],['ppers','Attività produzione'],['pric','Segnalazioni produzione'],['psto','Storico produzione'],['mcp','Cambi produzione']];
 const SEZL=Object.fromEntries(SEZ);
 const SEZG=(l=SEZ)=>[['Ingegneria',l.filter(([k])=>!SEZ_MAN.includes(k)&&!SEZ_PROD.includes(k))],['Manutenzione',l.filter(([k])=>SEZ_MAN.includes(k))],['Produzione',l.filter(([k])=>SEZ_PROD.includes(k))]].filter(x=>x[1].length);
-const SEZ_ING=['commesse','persone','gantt','ore','eventi'],SEZ_MAN=['manut','mcar','mpers','mimp','mric','msto','mpar'],SEZ_PROD=['ppian','pcar','ppers','pric','psto','mcp'];
-const repSez=e=>{const r=((S.repSez&&S.repSez[e])||(/produz/i.test(e||'')?SEZ_PROD:/manut/i.test(e||'')?SEZ_MAN:SEZ_ING)).filter(k=>k!=='mlog');const i=r.indexOf('manut');if(i>=0&&!r.includes('mcar'))r.splice(i+1,0,'mcar');if(i>=0&&!r.includes('mpar'))r.push('mpar');return i>=0?r.filter(k=>k!=='mcp'):r};
+const SEZ_ING=['commesse','persone','gantt','ore','eventi','isg'],SEZ_MAN=['manut','mcar','mpers','mimp','mric','msto','mpar'],SEZ_PROD=['ppian','pcar','ppers','pric','psto','mcp'];
+const repSez=e=>{const r=((S.repSez&&S.repSez[e])||(/produz/i.test(e||'')?SEZ_PROD:/manut/i.test(e||'')?SEZ_MAN:SEZ_ING)).filter(k=>k!=='mlog');const i=r.indexOf('manut');if(i>=0&&!r.includes('mcar'))r.splice(i+1,0,'mcar');if(i>=0&&!r.includes('mpar'))r.push('mpar');if(r.includes('persone')&&!r.includes('isg')&&!(S.repSez&&S.repSez[e]&&S.repSez.__isg))r.push('isg');return i>=0?r.filter(k=>k!=='mcp'):r};
 const nrU=(n,pm)=>!pEnte(n)&&!!(pm&&(pm.pianif||pm.ospite||pm.rich));
 const nrVis=pm=>pm.visV?(pm.vis||{}):{...Object.fromEntries(SEZ_ING.map(k=>[k,true])),...(pm.vis||{})};
-const SHORT={ppian:'Pianificazione',pcar:'Carico persone',ppers:'Attività assegnate',pric:'Segnalazioni',psto:'Storico',mpar:'Pareto guasti',manut:'Pianificazione',mcar:'Carico persone',mpers:'Attività assegnate',msto:'Storico',mlog:'Registro'};
+const SHORT={isg:'Segnalazioni',ppian:'Pianificazione',pcar:'Carico persone',ppers:'Attività assegnate',pric:'Segnalazioni',psto:'Storico',mpar:'Pareto guasti',manut:'Pianificazione',mcar:'Carico persone',mpers:'Attività assegnate',msto:'Storico',mlog:'Registro'};
 const lab=k=>SHORT[k]||SEZL[k];
 const pArea=p=>repSez(pEnte(p)).some(k=>SEZ_MAN.includes(k))&&!repSez(pEnte(p)).some(k=>SEZ_ING.includes(k))?'man':'ing';
 const AREE={ing:['Ingegneria',SEZ_ING.map(k=>[k,lab(k)])],man:['Manutenzione',SEZ_MAN.map(k=>[k,lab(k)])],prod:['Produzione',SEZ_PROD.map(k=>[k,lab(k)])]};
@@ -613,11 +613,11 @@ function bindAttInputs(){
 
 function vPersone(){
  const isAdm=S.user.ruolo==='admin',VW=nrU(S.user.nome,S.user.perm);const solo=!isAdm&&!isResp()&&!VW;const PL=solo?[S.user.nome]:VW?visPers().filter(p=>p!==S.user.nome&&!((S.pInfo||{})[p]||{}).ospite):visPers();if(!PL.includes(S.selP))S.selP=solo?S.user.nome:(PL[0]||S.user.nome);
- S.pOrd=S.pOrd||'gantt';const gk=a=>{const cs=[...S.commesse].filter(c=>!c.chiusa).sort((x,y)=>x.prio-y.prio);return cs.indexOf(a._c)*10000+a._c.att.findIndex(x=>x.id===a.id)};
+ S.pOrd='prio';const gk=a=>{const cs=[...S.commesse].filter(c=>!c.chiusa).sort((x,y)=>x.prio-y.prio);return cs.indexOf(a._c)*10000+a._c.att.findIndex(x=>x.id===a.id)};
  const lista=allAtt().filter(a=>a.pers===S.selP).sort((x,y)=>(x.stato==='conclusa')-(y.stato==='conclusa')||(S.pOrd==='gantt'?gKey(x,y)||gk(x)-gk(y):x.prio-y.prio));
  $('#view').innerHTML=`<div class="${solo?'':'grid2'}">${solo?'':`<aside class="panel pside"><h3 style="margin-bottom:8px">Persone</h3><div class="list">
  ${PL.map(p=>{const n=allAtt().filter(a=>a.pers===p&&a.stato!=='conclusa').length+(window.MNP?MNP.count(p):0);return`<button class="pbtn ${p===S.selP?'sel':''}" data-p="${esc(p)}" ${!isAdm&&!isResp()&&!VW&&p!==S.user.nome?'disabled':''}><span class="av">${ini(p)}</span><span style="min-width:0"><span class="cn">${esc(p)}</span><span class="muted" style="font-size:12px;display:block">${pEnte(p)?esc(pEnte(p))+' · ':''}${n} attività aperte</span></span></button>`}).join('')}</div></aside>`}
- <section class="panel">${solo?'':`<div class="pchips" role="group" aria-label="Persona">${PL.map(p=>`<button aria-pressed="${p===S.selP}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>`}<h2>${esc(S.selP)}</h2><div class="row pord"><div class="seg"><button data-po="gantt" aria-pressed="${S.pOrd==='gantt'}">Per date (Gantt)</button><button data-po="prio" aria-pressed="${S.pOrd==='prio'}">Priorità personale</button></div><span class="muted" style="font-size:12px">${S.pOrd==='gantt'?'Ordinate per data di inizio, poi di fine':'Tieni premuto e trascina per riordinare (o usa le frecce)'}</span></div><div class="stack" id="plist">
+ <section class="panel">${solo?'':`<div class="pchips" role="group" aria-label="Persona">${PL.map(p=>`<button aria-pressed="${p===S.selP}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>`}<h2>${esc(S.selP)}</h2><div class="row pord"><b>Priorità personale</b><span class="muted" style="font-size:12px">${S.pOrd==='gantt'?'Ordinate per data di inizio, poi di fine':'Tieni premuto e trascina per riordinare (o usa le frecce)'}</span></div><div class="stack" id="plist">
  ${lista.map(a=>`<div class="card ${a.stato==='conclusa'?'done':a.stato==='in corso'?'run':a.attiva?'att':''}" data-aid="${a.id}">
   <div class="row" style="gap:6px"><div class="prio" ${S.pOrd==='gantt'?'hidden':''}><button data-up="${a.id}" aria-label="Aumenta priorità">▲</button><button data-dn="${a.id}" aria-label="Diminuisci priorità">▼</button></div><span class="prionum">${S.pOrd==='gantt'?lista.indexOf(a)+1:a.prio}</span></div>
   <div style="min-width:0"><div style="font-weight:600">${esc(a.nome)}</div><div class="muted" style="font-size:12px"><span class="mono">${a._c.id}</span> ${esc(a._c.nome)} · ${a.ini?fmt(a.ini)+'–'+fmt(a.fin):'senza date'}${!a.attiva&&a.stato==='da fare'?` · manca: ${esc(a.manca)}`:''}</div>${can('edit')&&a.stato!=='conclusa'?`<div class="cdates"><input type="date" data-pd="${a.id}|ini" value="${a.ini||''}" aria-label="Inizio"><span class="muted">→</span><input type="date" data-pd="${a.id}|fin" value="${a.fin||''}" aria-label="Fine"></div>`:''}</div>
@@ -1211,7 +1211,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 </script>
 <script>window.epTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.tapMenu&&MNX.tapMenu()}}})();</script>
 <script>window.betaTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.betaMenu&&MNX.betaMenu()}}})();</script>
-<script src="manutenzione.js?v=3.5.14b6"></script>
+<script src="manutenzione.js?v=3.6.0b6"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";

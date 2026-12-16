@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.0 — 2026-12-16
+- Lavori trasversali: nelle segnalazioni/richieste di manutenzione e produzione, chi può assegnare sceglie «Assegnata a reparto» (es. Ingegneria).
+- Ingegneria: nuova sezione «Segnalazioni»; il responsabile assegna la richiesta a una persona e diventa un'attività (commessa «Segnalazioni da altri reparti»).
+- Lo stato dell'attività (persona, da fare / in corso / conclusa, note, foto) si vede nella segnalazione di origine.
+- Ingegneria › Attività assegnate: solo «Priorità personale» (tolto «Per date (Gantt)»).
+
 ## 3.5.14 — 2026-12-16
 - Chiusura cambio produzione (manutentore): codice della mano (EOAT) e stato manutentivo obbligatori (Buono stato / Da manutenere / In forte degrado). Se non in buono stato: segnalazione sulla mano (urgenza media o alta) e attività da pianificare sulla mano.
 
