@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.5.12 — 2026-12-16
+- Cambi produzione: manutentore e montastampi chiudono ciascuno la propria parte inserendo il tempo impiegato (obbligatorio) e note facoltative.
+- Le note diventano segnalazioni sull'impianto o sul componente del codice mano scelto (trasformabili in attività).
+- I cambi chiusi compaiono tra le completate e nello storico (manutenzione e produzione), con ore e note.
+
 ## 3.5.11 — 2026-12-15
 - Produzione › Attività assegnate: stessa impaginazione della manutenzione (elenco persone a lato con «Da assegnare», barra dei cambi da prendere in carico, completati).
 
