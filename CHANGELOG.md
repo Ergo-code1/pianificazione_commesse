@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.4 — 2026-12-16
+- Manutenzione: i cambi produzione chiusi si possono modificare (data, esecutore, ore, mano e stato, note) dai responsabili o da chi ha eseguito l'intervento, da Storico e Completate.
+
 ## 3.6.3 — 2026-12-16
 - Attività nate da segnalazioni di altri reparti: ora hanno data di fine (1 giorno lavorativo), quindi si spostano con le frecce delle priorità e compaiono nel Gantt; corrette anche quelle già create.
 
