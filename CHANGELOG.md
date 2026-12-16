@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.1 — 2026-12-16
+- Segnalazioni: chiunque può assegnarle a qualunque reparto (manutenzione, produzione, ingegneria…). Da Ingegneria «+ Segnalazione» verso un altro reparto; scheda «Inviate ad altri» con lo stato.
+- Verso Manutenzione diventano richieste di intervento sull'impianto; verso Produzione segnalazioni di produzione; lo stato si vede nella segnalazione di origine.
+
 ## 3.6.0 — 2026-12-16
 - Lavori trasversali: nelle segnalazioni/richieste di manutenzione e produzione, chi può assegnare sceglie «Assegnata a reparto» (es. Ingegneria).
 - Ingegneria: nuova sezione «Segnalazioni»; il responsabile assegna la richiesta a una persona e diventa un'attività (commessa «Segnalazioni da altri reparti»).
