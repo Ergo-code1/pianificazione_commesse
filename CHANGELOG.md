@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.13 — 2026-12-16
+- Cambi produzione, attività comuni e richieste di intervento: solo pianificatori e responsabili possono assegnare a un nome; gli altri possono solo prendere in carico.
+
 ## 3.5.12 — 2026-12-16
 - Cambi produzione: manutentore e montastampi chiudono ciascuno la propria parte inserendo il tempo impiegato (obbligatorio) e note facoltative.
 - Le note diventano segnalazioni sull'impianto o sul componente del codice mano scelto (trasformabili in attività).

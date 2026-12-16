@@ -405,7 +405,8 @@ const cpL=()=>(M.cp||[]).filter(cpOk);
 const cpR=v=>/^\d{1,3}$/.test(String(v||''))?String(v).padStart(4,'0'):String(v||'');
 const cpV=(x,k)=>k==='ris'?e_(cpR(x.ris)):k==='ini'||k==='fin'?(x[k]?fd(x[k]):''):k==='qta'?cpQ(x[k]):e_(x[k]||'');
 function cpSt(x){return x.chiusa?['✓ Chiusa il '+fd(x.chiusa)+(x.chDa?' da '+x.chDa:''),'var(--ok)']:x.per?['In carico a '+x.per,'var(--info)']:['Da prendere in carico','var(--warn)']}
-const cpSel=(fn,id,cur)=>`<select class="btn sm" aria-label="Assegna a" onchange="MNX.${fn}('${id}',this.value)"><option value="">👤 ${cur?'Togli nome':'Assegna a…'}</option>${[...new Set([...PERS(),...(cur?[cur]:[])])].map(p=>`<option ${sameP(p,cur)?'selected':''}>${e_(p)}</option>`).join('')}</select>`;
+const canAs=()=>isR()||isRM()||canCP()||(typeof isResp==='function'&&isResp());
+const cpSel=(fn,id,cur)=>!canAs()?'':`<select class="btn sm" aria-label="Assegna a" onchange="MNX.${fn}('${id}',this.value)"><option value="">👤 ${cur?'Togli nome':'Assegna a…'}</option>${[...new Set([...PERS(),...(cur?[cur]:[])])].map(p=>`<option ${sameP(p,cur)?'selected':''}>${e_(p)}</option>`).join('')}</select>`;
 function cpBtn(x){const R=isR(),my=sameP(x.per,me());if(x.chiusa)return R||my?`<button class="btn sm" onclick="MNX.cpRiapri('${x.id}')">Riapri</button>`:'';
  return !x.per?`${cpSel('cpPer',x.id,null)}<button class="btn pri sm" onclick="MNX.cpPrendi('${x.id}')">Prendi in carico</button>`:(my||R?`<button class="btn pri sm" onclick="MNX.cpChiudi('${x.id}')">✓ Chiudi</button><button class="btn sm" onclick="MNX.cpLascia('${x.id}')">Rilascia</button>`:'')}
 function cpItem(x){const [t,c]=cpSt(x);return item(c,`🏭 ${x.urg?'🔴 ':''}Linea ${e_(cpR(x.ris))} · ${e_(x.prod)}`,`${dot(t,c)}<span>${x.ini?fd(x.ini):''}${x.fin&&x.fin!==x.ini?' → '+fd(x.fin):''}</span>${x.qta!==''&&x.qta!=null?`<span>Qtà ${cpQ(x.qta)}</span>`:''}${x.stato?`<span>${e_(x.stato)}</span>`:''}${x.mpp?`<span>MPP ${e_(x.mpp)}</span>`:''}${x.ins?`<span>Inserto ${e_(x.ins)}</span>`:''}${x.note?`<span>${e_(x.note)}</span>`:''}`,cpBtn(x))}
@@ -457,7 +458,7 @@ function vPPers(){const RA=canCP()||canCPM()||(typeof isAdm_==='function'&&isAdm
  const A=CPA(),op=A.filter(x=>!x.mch).sort((a,b)=>String(a.ini||'9').localeCompare(String(b.ini||'9'))||(a.ord||0)-(b.ord||0));
  const PL=R?[...new Set([...MSP(),...A.map(x=>x.mon).filter(Boolean)])]:[me()];if(R)PL.push('');MN._ppL=PL;
  if(!PL.includes(MN.ppSel))MN.ppSel=R?PL[0]:me();const sel=MN.ppSel,nm=p=>p||'Da assegnare',cnt=p=>op.filter(x=>(x.mon||'')===p).length;
- const btn=x=>{const my=sameP(x.mon,me());return x.mon?(my||RA?`${canCP()?cpMonSel(x,PL):''}<button class="btn pri sm" onclick="MNX.cpMonChiudi('${x.id}')">✓ Chiudi</button><button class="btn sm" onclick="MNX.cpMonLascia('${x.id}')">Rilascia</button>`:''):`${canCP()?cpMonSel(x,PL):''}<button class="btn pri sm" onclick="MNX.cpMonPrendi('${x.id}')">Prendi in carico</button>`};
+ const btn=x=>{const my=sameP(x.mon,me());return x.mon?(my||RA?`${canAs()?cpMonSel(x,PL):''}<button class="btn pri sm" onclick="MNX.cpMonChiudi('${x.id}')">✓ Chiudi</button><button class="btn sm" onclick="MNX.cpMonLascia('${x.id}')">Rilascia</button>`:''):`${canAs()?cpMonSel(x,PL):''}<button class="btn pri sm" onclick="MNX.cpMonPrendi('${x.id}')">Prendi in carico</button>`};
  const side=R?`<aside class="panel pside"><h3 style="margin-bottom:8px">Persone</h3><div class="list">${PL.map((p,k)=>`<button class="pbtn ${p===sel?'sel':''}" onclick="MNX.pPSel(${k})"><span class="av">${p?e_(p.split(' ').map(x=>x[0]).join('').slice(0,2)):'?'}</span><span style="min-width:0"><span class="cn">${e_(nm(p))}</span><span class="muted" style="font-size:12px;display:block">${cnt(p)} cambi</span></span></button>`).join('')}</div></aside>`:'';
  const chips=R?`<div class="pchips" role="group" aria-label="Persona">${PL.map((p,k)=>`<button aria-pressed="${p===sel}" onclick="MNX.pPSel(${k})">${e_(nm(p))} <span class="mn-n">${cnt(p)}</span></button>`).join('')}</div>`:'';
  const free=op.filter(x=>!x.mon),o=MN.ppOpen;
@@ -489,7 +490,7 @@ async function cpParse(file){const wb=XLSX.read(await file.arrayBuffer(),{cellDa
   out.push({ris:cpR(t('ris')),prod:t('prod'),ini:cpDate(v('ini')),fin:cpDate(v('fin')),qta:cpNum(v('qta')),kit:t('kit'),pred:t('pred')==='.'?'':t('pred'),stato:t('stato'),ins:t('ins'),mpp:t('mpp'),note:t('note'),urg:cpRed(cell)?1:0,grp})}
  return {rows:out,data}}
 const CPX={
- cpMon(id,v){if(!canCP())return;const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;x.mon=v||null;x.monP=v?tdy():null;saveM();refresh();mt(v?'Montastampi: '+v:'Tolto il montastampi')},
+ cpMon(id,v){if(!canAs())return mt('Solo pianificatori e responsabili possono assegnare');const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;x.mon=v||null;x.monP=v?tdy():null;saveM();refresh();mt(v?'Montastampi: '+v:'Tolto il montastampi')},
  cpMonPrendi(id){const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;if(x.mon&&!sameP(x.mon,me()))return mt('Già in carico a '+x.mon);x.mon=me();x.monP=tdy();saveM();refresh();mt('Preso in carico')},
  cpMonLascia(id){const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;x.mon=null;x.monP=null;saveM();refresh();mt('Cambio rilasciato')},
  cpMonChiudi(id){MNX.cpFin(id,'mon')},
@@ -506,9 +507,9 @@ const CPX={
  pPSel(i){MN.ppSel=(MN._ppL||[])[i]||null;draw()},
  cpTog(k){MN.cpOpen=MN.cpOpen===k?'':k;refresh()},comF(v){MN.comF=v;refresh()},
  rqPrendi(id){const r=M.ric.find(x=>x.id===id);if(!r)return;if(r.per&&!sameP(r.per,me()))return mt('Già in carico a '+r.per);r.per=me();r.mod=tdy();r.modDa=me();saveM();refresh();mt('Richiesta presa in carico')},
- rqPer(id,v){const r=M.ric.find(x=>x.id===id);if(!r)return;if(!isR()&&r.per&&!sameP(r.per,me()))return mt('Già in carico a '+r.per);r.per=v||null;r.mod=tdy();r.modDa=me();saveM();refresh();mt(v?'Assegnata a '+v:'Richiesta rilasciata')},
+ rqPer(id,v){const r=M.ric.find(x=>x.id===id);if(!r)return;if(v&&!sameP(v,me())&&!canAs())return mt('Solo pianificatori e responsabili possono assegnare');if(!isR()&&r.per&&!sameP(r.per,me()))return mt('Già in carico a '+r.per);r.per=v||null;r.mod=tdy();r.modDa=me();saveM();refresh();mt(v?'Assegnata a '+v:'Richiesta rilasciata')},
  atPrendi(id){const a=M.att.find(x=>x.id===id);if(!a)return;if(a.man&&!sameP(a.man,me()))return mt('Già in carico a '+a.man);LOG('Presa in carico',a,'da '+me()+' (attività comuni)');a.man=me();saveM();refresh();mt('Presa in carico')},
- atPer(id,v){const a=M.att.find(x=>x.id===id);if(!a)return;if(!isR()&&a.man&&!sameP(a.man,me()))return mt('Già in carico a '+a.man);LOG(v?'Assegnata':'Rilasciata',a,v?'a '+v+' (attività comuni)':'tornata nelle attività comuni');a.man=v||null;saveM();refresh();mt(v?'Assegnata a '+v:'Attività rilasciata')},
+ atPer(id,v){const a=M.att.find(x=>x.id===id);if(!a)return;if(v&&!sameP(v,me())&&!canAs())return mt('Solo pianificatori e responsabili possono assegnare');if(!isR()&&a.man&&!sameP(a.man,me()))return mt('Già in carico a '+a.man);LOG(v?'Assegnata':'Rilasciata',a,v?'a '+v+' (attività comuni)':'tornata nelle attività comuni');a.man=v||null;saveM();refresh();mt(v?'Assegnata a '+v:'Attività rilasciata')},
  comTog(id,on){if(!isR())return;const a=M.att.find(x=>x.id===id);if(!a)return;a.com=on?1:null;if(on){LOG('In attività comuni',a,a.man?'tolto '+a.man+': la fa il primo libero':'la fa il primo libero');a.man=null}saveM();refresh();mt(on?'Messa in attività comuni':'Tolta dalle attività comuni')},cpF(k){MN.cpF=k;draw()},
  async cpFile(file){if(!canCP())return mt('Solo responsabile o pianificatore possono caricare il piano');if(!window.XLSX)return mt('Excel non disponibile');let P_;try{P_=await cpParse(file)}catch(er){return mt('File non leggibile: '+(er.message||er))}
   if(!P_.rows.length)return mt('Nessuna riga trovata nel file');MN._cpN={...P_,file:file.name};
@@ -519,7 +520,7 @@ const CPX={
   M.cpInfo={data:N.data||null,file:N.file,car:tdy(),da:me()};saveM();closeO();mt((m==='sov'?'Piano sovrascritto: ':'Messe in coda: ')+N.rows.length+' attività'+(NX?' ('+NX+' su linee senza robot: solo montastampi)':''))},
  cpPrendi(id){const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;if(x.per&&!sameP(x.per,me()))return mt('Già in carico a '+x.per);x.per=me();x.presa=tdy();saveM();refresh();mt('Presa in carico')},
  cpLascia(id){const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;x.per=null;x.presa=null;saveM();refresh();mt('Attività rilasciata')},
- cpPer(id,v){if(!canCP())return;const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;x.per=v||null;x.presa=v?tdy():null;saveM();refresh();mt(v?'Assegnata a '+v:'Tolto il nome')},
+ cpPer(id,v){if(!canAs())return mt('Solo pianificatori e responsabili possono assegnare');const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;x.per=v||null;x.presa=v?tdy():null;saveM();refresh();mt(v?'Assegnata a '+v:'Tolto il nome')},
  cpChiudi(id){MNX.cpFin(id,'man')},
  cpFin(id,r){const x=(M.cp||[]).find(y=>y.id===id);if(!x)return;const IL=cpImps(x),i0=IL[0],AL=M.imp.filter(i=>!i.dism).sort((a,b)=>(a.cod||'').localeCompare(b.cod||''));
   ovl(`<div class="mn-oh"><h2>Chiudi cambio produzione</h2><button class="btn" onclick="MNX.close()" aria-label="Chiudi">✕</button></div>
