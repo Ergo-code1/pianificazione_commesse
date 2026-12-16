@@ -438,7 +438,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.6.2';
+const VERSIONE='3.6.3';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -536,6 +536,7 @@ function render0(){
  if(isAdm&&!(S.repSez||{}).__ms1&&window.FB&&FB.creaAccesso){(S.repSez=S.repSez||{}).__ms1=1;const E=S.enti.find(e=>/produz/i.test(e))||'Produzione',NM=['Giorgio Maffeis','Gregorio Cignetti','Eugenio Cipolla','Rosalino Cominelli','Roberto Degrandi','Giuseppe Fera','Paolo Gastaldo','Marco Grassis','Youssef Mamjoud','Marco Meneghin','Silvio Morello','Andrea Paonessa','Enrico Peretto','Andrea Pionzio','Leonard Volpe'],k=x=>x.toLowerCase().replace(/\s+/g,' ').trim();
   S.pInfo=S.pInfo||{};const L=NM.map(n=>{const n2=S.persone.find(p=>k(p)===k(n))||n;if(!S.persone.includes(n2))S.persone.push(n2);(S.pInfo[n2]=S.pInfo[n2]||{}).ente=E;return n2});
   setTimeout(async()=>{let ok=0;const ko=[];for(const n of L){if(Object.values(S.utenti||{}).some(u=>u.nome===n))continue;try{await FB.creaAccesso(n);ok++}catch(er){ko.push(n+': '+(er.message||er))}}render();toastP('Montaggio stampi in Produzione: '+L.length+' persone, '+ok+' accessi creati'+(ko.length?', '+ko.length+' non riusciti':''));if(ko.length)alert('Accessi non creati:\n'+ko.join('\n'))},300)}
+ (S.commesse||[]).forEach(c=>{if(c.trasv)(c.att||[]).forEach(x=>{if(x.ini&&!x.fin)x.fin=wdEnd(x.ini,1)})});
  const GR=groups();let cg=GR.find(g=>g.id===S.grp&&g.t.some(t=>t[0]===S.tab))||GR.find(g=>g.id===S.grp)||GR.find(g=>g.t.some(t=>t[0]===S.tab))||GR[0];
  if(cg&&!cg.t.some(t=>t[0]===S.tab))S.tab=S.tab==='persone'&&cg.t.some(t=>t[0]==='mpers')?'mpers':cg.t[0][0];S.grp=cg&&cg.id;if(cg&&isAdm_()){const want=cg.ente!=null?cg.ente:'*';if(S.admEnte!==want)S.admEnte=want}else if(cg)S.curE=cg.ente!=null?cg.ente:null;
  $('#app').innerHTML=`<header class="top"><div><h1 onclick="window.epTap&&epTap()">Ergo Plan <span class="rev">v${VERSIONE}</span></h1><div class="muted">Dati condivisi</div></div>
@@ -1210,7 +1211,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 }
 </script>
 <script>window.epTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.tapMenu&&MNX.tapMenu()}}})();</script>
-<script src="manutenzione.js?v=3.6.2"></script>
+<script src="manutenzione.js?v=3.6.3"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";

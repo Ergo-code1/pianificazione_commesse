@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.3 — 2026-12-16
+- Attività nate da segnalazioni di altri reparti: ora hanno data di fine (1 giorno lavorativo), quindi si spostano con le frecce delle priorità e compaiono nel Gantt; corrette anche quelle già create.
+
 ## 3.6.2 — 2026-12-16
 - Segnalazioni manutenzione: menu «🏢 Reparto…» su ogni segnalazione aperta per assegnarla a un altro reparto (anche quelle già inserite).
 
