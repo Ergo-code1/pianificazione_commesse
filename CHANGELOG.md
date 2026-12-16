@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.2 — 2026-12-16
+- Segnalazioni manutenzione: menu «🏢 Reparto…» su ogni segnalazione aperta per assegnarla a un altro reparto (anche quelle già inserite).
+
 ## 3.6.1 — 2026-12-16
 - Segnalazioni: chiunque può assegnarle a qualunque reparto (manutenzione, produzione, ingegneria…). Da Ingegneria «+ Segnalazione» verso un altro reparto; scheda «Inviate ad altri» con lo stato.
 - Verso Manutenzione diventano richieste di intervento sull'impianto; verso Produzione segnalazioni di produzione; lo stato si vede nella segnalazione di origine.
