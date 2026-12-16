@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.14 — 2026-12-16
+- Chiusura cambio produzione (manutentore): codice della mano (EOAT) e stato manutentivo obbligatori (Buono stato / Da manutenere / In forte degrado). Se non in buono stato: segnalazione sulla mano (urgenza media o alta) e attività da pianificare sulla mano.
+
 ## 3.5.13 — 2026-12-16
 - Cambi produzione, attività comuni e richieste di intervento: solo pianificatori e responsabili possono assegnare a un nome; gli altri possono solo prendere in carico.
 
