@@ -1,7 +1,8 @@
 # Changelog
 
-## 3.6.9.1 — 2026-12-17 (solo Ergo Plan Beta, in prova)
+## 3.6.9.2 — 2026-12-17 (solo Ergo Plan Beta, in prova)
 - Tabella «Cambi produzione»: l'avviamento da ripianificare resta sulla riga del cambio (stato «⚠ Setup fatto, avviamento…», scelta del manutentore per l'avviamento, pulsanti dell'avviamento); il cambio resta tra le aperte finché l'avviamento non è chiuso. In «Attività assegnate» l'avviamento resta una voce a sé.
+- Chiusura cambio con «Da ripianificare»: campo «Note per l'avviamento»; le note passano all'attività di avviamento (elenco, tabella cambi, finestra di chiusura) e compaiono nelle informazioni del cambio anche per la produzione. Modificabili da «Modifica» sul cambio chiuso.
 - Pagina EOAT: «Montata su» indica solo la linea (es. «linea 6»), non ogni impianto della linea.
 
 ## 3.6.9 — 2026-12-17
