@@ -8,6 +8,10 @@ def rep(s,a,b,n=1):
     if (n and c!=n) or c==0: raise SystemExit(f'make_beta: atteso {n} x {a[:60]!r}, trovati {c}')
     return s.replace(a,b)
 s=open(os.path.join(R,'index.html'),encoding='utf-8').read()
+# modifiche in prova solo sulla Beta (tools/beta_prova.py)
+_m0=open(os.path.join(R,'manutenzione.js'),encoding='utf-8').read();_bp=os.path.join(R,'tools','beta_prova.py');_ns={}
+if os.path.exists(_bp):exec(open(_bp,encoding='utf-8').read(),_ns)
+if _ns.get('PROVE'):s,_m0=_ns['applica'](s,_m0)
 s=s.replace('Ergo Plan','Ergo Plan Beta')
 for f in ['favicon.png','apple-touch-icon.png','icon-192.png']:s=s.replace('"'+f+'"','"../'+f+'"')
 s=rep(s,'register("sw.js"','register("../sw.js"')
@@ -50,7 +54,7 @@ s=rep(s,"<h1 onclick=\"window.epTap&&epTap()\">Ergo Plan Beta <span class=\"rev\
 s=re.sub(r'manutenzione\.js\?v=([0-9.]+)',r'manutenzione.js?v=\1b6',s)
 s=rep(s,'<script src="manutenzione.js','<script>window.betaTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.betaMenu&&MNX.betaMenu()}}})();</script>\n<script src="manutenzione.js')
 open(os.path.join(B,'index.html'),'w',encoding='utf-8').write(s)
-m=open(os.path.join(R,'manutenzione.js'),encoding='utf-8').read()
+m=_m0
 m=m.replace("fetch('manut_std.json","fetch('../manut_std.json").replace("fetch('Procedura_LOTO.pdf","fetch('../Procedura_LOTO.pdf")
 m=rep(m,"function start(){","function start(){MN._simT||(MN._simT=setInterval(()=>{if(localStorage.getItem('epBetaNoSim')){if(!okB())return;localStorage.removeItem('epBetaNoSim');M.simA=M.planD=tdy();M.noSim=1;saveM();clearInterval(MN._simT);refresh();return mt('Beta allineata a Ergo Plan: nessuna simulazione')}if(M.simA&&(M.planD===tdy()||!M.simFut))return clearInterval(MN._simT);if(M.simA){const k=pianSim();if(k>=0){clearInterval(MN._simT);saveM();refresh();mt('Simulazione: '+k+' attività pianificate')}return}simula(false)},5000));")
 SIM=r"""

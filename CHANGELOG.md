@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.9.1 — 2026-12-17 (solo Ergo Plan Beta, in prova)
+- Tabella «Cambi produzione»: l'avviamento da ripianificare resta sulla riga del cambio (stato «⚠ Setup fatto, avviamento…», scelta del manutentore per l'avviamento, pulsanti dell'avviamento); il cambio resta tra le aperte finché l'avviamento non è chiuso. In «Attività assegnate» l'avviamento resta una voce a sé.
+- Pagina EOAT: «Montata su» indica solo la linea (es. «linea 6»), non ogni impianto della linea.
+
 ## 3.6.9 — 2026-12-17
 - Tempo impiegato: caselle «Ore» e «Minuti» separate e con titolo; i minuti si scelgono da un elenco (00, 05 … 55).
 
