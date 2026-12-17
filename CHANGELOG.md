@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.8 — 2026-12-17
+- Le EOAT sono gli impianti della categoria «EOAT»: la loro scheda è la pagina dell'impianto. Tolte la finestra «Schede EOAT» e la sezione EOAT della 3.6.7.
+- Pagina dell'impianto EOAT: stato indicato dal manutentore (data, chi, cambio, nota), manutenzione eseguita dopo l'ultimo controllo, impianti su cui è stata montata, elenco dei cambi; le note dei cambi compaiono in «Note delle manutenzioni», segnalazioni e attività della mano vengono create sull'impianto EOAT.
+- Scelta EOAT nel cambio (manutentore e montastampi): elenco degli impianti EOAT con ricerca e stato; toccando il codice mano nelle informazioni del cambio si apre la pagina della EOAT.
+
 ## 3.6.7 — 2026-12-17
 - Scheda EOAT: stato indicato dal manutentore (con data, chi e cambio), eventuale manutenzione eseguita dopo, attività sulla EOAT (aperte e fatte), note dei cambi e delle attività, segnalazioni, cambi in cui è stata montata e impianti su cui è stata usata.
 - La scheda si apre toccando il codice mano nelle informazioni del cambio, dalla sezione «EOAT» della scheda impianto e dal pulsante «🦾 Schede EOAT» nella pagina Impianti.
