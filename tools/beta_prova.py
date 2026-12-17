@@ -2,7 +2,7 @@
 # make_beta.py esegue questo file sui testi di produzione: s = index.html, m = manutenzione.js.
 # Quando le prove sono approvate: applicare le stesse modifiche ai file di produzione e svuotare PROVE.
 import re
-PROVE = ['3.6.10: avviamento sulla stessa riga del cambio (tabella Cambi produzione); scheda EOAT «Montata su» per linea', 'note per l\'avviamento alla chiusura del setup «Da ripianificare»']
+PROVE = ['3.6.10: avviamento sulla stessa riga del cambio (tabella Cambi produzione); scheda EOAT «Montata su» per linea', 'note per l\'avviamento alla chiusura del setup «Da ripianificare»', 'elenco Impianti: EOAT da manutenere / in forte degrado']
 
 def applica(s, m):
     def rep(a, b, n=1):
@@ -44,7 +44,12 @@ def applica(s, m):
     # tabella cambi: note sotto lo stato
     rep("""<td ${td}><span style="color:${c};font-weight:600;font-size:12px">${e_(t)}</span></td>""",
         """<td ${td}><span style="color:${c};font-weight:600;font-size:12px">${e_(t)}</span>${av&&av.avN?`<div style="font-size:12px;white-space:normal;max-width:320px">📝 ${e_(av.avN)}</div>`:''}</td>""")
+    # ===== elenco Impianti: la EOAT «da manutenere» / «in forte degrado» lo dice sulla scheda =====
+    rep("function vImpM(){", """// stato della EOAT indicato dal manutentore (se non c'è una manutenzione eseguita dopo)
+const eoW=i=>{if(!isEoI(i))return null;const o=eoS('c:'+String(i.cod||'').trim().toLowerCase());if(!o||o.st==='ok')return null;const lt=lastOf(i.id);if(lt&&lt>=o.d)return null;const z=MST.find(q=>q[0]===o.st);return z?[z[1],z[2]]:null};
+function vImpM(){""")
+    rep("return h+(()=>{const st=impStatus(i.id),lt=lastOf(i.id),", "return h+(()=>{const st0=impStatus(i.id),ew=eoW(i),st=ew?{...st0,w:ew}:st0,lt=lastOf(i.id),")
     # versione Beta: produzione + ".1" (fa comparire «aggiornamento disponibile» sulla Beta)
     v = re.search(r"const VERSIONE='([^']+)'", s).group(1)
-    s = s.replace("const VERSIONE='%s'" % v, "const VERSIONE='%s.2'" % v).replace('manutenzione.js?v=%s"' % v, 'manutenzione.js?v=%s.2"' % v)
+    s = s.replace("const VERSIONE='%s'" % v, "const VERSIONE='%s.3'" % v).replace('manutenzione.js?v=%s"' % v, 'manutenzione.js?v=%s.3"' % v)
     return s, m
