@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.7 — 2026-12-17
+- Scheda EOAT: stato indicato dal manutentore (con data, chi e cambio), eventuale manutenzione eseguita dopo, attività sulla EOAT (aperte e fatte), note dei cambi e delle attività, segnalazioni, cambi in cui è stata montata e impianti su cui è stata usata.
+- La scheda si apre toccando il codice mano nelle informazioni del cambio, dalla sezione «EOAT» della scheda impianto e dal pulsante «🦾 Schede EOAT» nella pagina Impianti.
+- Scelta EOAT nel cambio: l'elenco mostra solo le EOAT (con il loro stato), senza impianti; l'impianto è quello del cambio. Anche il montastampi sceglie la EOAT dall'elenco; l'impianto si chiede solo se la linea non è trovata.
+
 ## 3.6.6 — 2026-12-17
 - Chiusura cambio produzione (manutentore): scelta obbligatoria «Procedo con l'avviamento» / «Da ripianificare».
 - «Da ripianificare»: si apre un'attività «▶ Avviamento» in «Cambi produzione», da assegnare (data da pianificare con «Modifica»); alla chiusura si inseriscono tempo e note. La produzione vede sul cambio «⚠ Setup fatto, da verificare in avviamento», poi «✓ Avviamento verificato».
