@@ -1,6 +1,7 @@
 # Changelog
 
-## 3.6.9.3 — 2026-12-17 (solo Ergo Plan Beta, in prova)
+## 3.6.10 — 2026-12-17
+Pubblicate in Ergo Plan le modifiche provate sulla Beta (3.6.9.1–3.6.9.3):
 - Elenco Impianti: una EOAT indicata «Da manutenere» o «In forte degrado» dal manutentore lo mostra sulla scheda (colore e scritta) al posto di «In regola», finché non viene eseguita una manutenzione sulla EOAT.
 - Tabella «Cambi produzione»: l'avviamento da ripianificare resta sulla riga del cambio (stato «⚠ Setup fatto, avviamento…», scelta del manutentore per l'avviamento, pulsanti dell'avviamento); il cambio resta tra le aperte finché l'avviamento non è chiuso. In «Attività assegnate» l'avviamento resta una voce a sé.
 - Chiusura cambio con «Da ripianificare»: campo «Note per l'avviamento»; le note passano all'attività di avviamento (elenco, tabella cambi, finestra di chiusura) e compaiono nelle informazioni del cambio anche per la produzione. Modificabili da «Modifica» sul cambio chiuso.
