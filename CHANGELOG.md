@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.9 — 2026-12-17
+- Tempo impiegato: caselle «Ore» e «Minuti» separate e con titolo; i minuti si scelgono da un elenco (00, 05 … 55).
+
 ## 3.6.8 — 2026-12-17
 - Le EOAT sono gli impianti della categoria «EOAT»: la loro scheda è la pagina dell'impianto. Tolte la finestra «Schede EOAT» e la sezione EOAT della 3.6.7.
 - Pagina dell'impianto EOAT: stato indicato dal manutentore (data, chi, cambio, nota), manutenzione eseguita dopo l'ultimo controllo, impianti su cui è stata montata, elenco dei cambi; le note dei cambi compaiono in «Note delle manutenzioni», segnalazioni e attività della mano vengono create sull'impianto EOAT.
