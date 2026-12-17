@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.18 — 2026-12-17
+- Ingegneria › Attività assegnate: le frecce di priorità ora funzionano anche con attività che iniziano lo stesso giorno (a parità di inizio conta la priorità) e con attività senza date (ordinate tra loro, dopo quelle con le date). Frecce nascoste sulle attività riepilogo (le date vengono dalle sottovoci) e su quelle concluse.
+
 ## 3.6.17 — 2026-12-17
 - Ingegneria › Attività assegnate: pulsante «🗄 Archivia» su ogni attività (con le sue sottovoci), come nella commessa.
 - Attività assegnate › «Scadenza entro 2 mesi»: le segnalazioni assegnate sono raggruppate per impianto come le attività (titoli visibili anche a gruppo chiuso, numero e urgenza); aprendo il gruppo i pulsanti stanno sotto il testo, che non è più schiacciato.

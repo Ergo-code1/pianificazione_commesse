@@ -440,7 +440,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.6.17';
+const VERSIONE='3.6.18';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -521,10 +521,10 @@ function groups(){const A=isAdm_(),o=[];if(!S.user)return o;const pm=S.user.perm
  if(st.length)o.push({id:'set',l:'Impostazioni',t:st});
  return o}
 function render(){return KS(render0)}
-function gKey(x,y){return (x.ini?0:1)-(y.ini?0:1)||(x.ini||'').localeCompare(y.ini||'')||(x.fin||'').localeCompare(y.fin||'')||(x.prio||0)-(y.prio||0)}
+function gKey(x,y){return (x.ini?0:1)-(y.ini?0:1)||(x.ini||'').localeCompare(y.ini||'')||(x.prio||0)-(y.prio||0)||(x.fin||'').localeCompare(y.fin||'')}
 function syncPrio(){const by={};S.commesse.filter(c=>!c.chiusa).forEach(c=>c.att.forEach(a=>{if(a.sum||!a.pers||a.stato==='conclusa')return;(by[a.pers]=by[a.pers]||[]).push(a)}));
  Object.values(by).forEach(L=>L.sort(gKey).forEach((a,i)=>{if(a.prio!==i+1)a.prio=i+1}))}
-function prioMove(ids){const L=ids.map(findAtt).filter(a=>a&&a.stato!=='conclusa'),D=L.filter(a=>a.ini&&a.fin);if(!D.length)return;
+function prioMove(ids){const L=ids.map(findAtt).filter(a=>a&&a.stato!=='conclusa'&&!a.sum),D=L.filter(a=>a.ini&&a.fin),U=L.filter(a=>!(a.ini&&a.fin));U.forEach((a,k)=>a.prio=D.length+k+1);if(!D.length){if(U.length)toastP('Priorità aggiornata');return}
  const slots=D.map(a=>a.ini).sort(),old=D.map(a=>({a,oi:a.ini,of:a.fin,w:wdN(a.ini,a.fin)||1}));
  old.forEach((o,k)=>{if(o.oi===slots[k])return;o.a.ini=slots[k];o.a.fin=wdEnd(slots[k],o.w)});
  old.forEach(o=>{if(o.oi!==o.a.ini)depShift(o.a,o.oi,o.of)});
@@ -623,7 +623,7 @@ function vPersone(){
  ${PL.map(p=>{const n=allAtt().filter(a=>a.pers===p&&a.stato!=='conclusa').length+(window.MNP?MNP.count(p):0);return`<button class="pbtn ${p===S.selP?'sel':''}" data-p="${esc(p)}" ${!isAdm&&!isResp()&&!VW&&p!==S.user.nome?'disabled':''}><span class="av">${ini(p)}</span><span style="min-width:0"><span class="cn">${esc(p)}</span><span class="muted" style="font-size:12px;display:block">${pEnte(p)?esc(pEnte(p))+' · ':''}${n} attività aperte</span></span></button>`}).join('')}</div></aside>`}
  <section class="panel">${solo?'':`<div class="pchips" role="group" aria-label="Persona">${PL.map(p=>`<button aria-pressed="${p===S.selP}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>`}<h2>${esc(S.selP)}</h2><div class="row pord"><b>Priorità personale</b><span class="muted" style="font-size:12px">${S.pOrd==='gantt'?'Ordinate per data di inizio, poi di fine':'Tieni premuto e trascina per riordinare (o usa le frecce)'}</span></div><div class="stack" id="plist">
  ${lista.map(a=>`<div class="card ${a.stato==='conclusa'?'done':a.stato==='in corso'?'run':a.attiva?'att':''}" data-aid="${a.id}">
-  <div class="row" style="gap:6px"><div class="prio" ${S.pOrd==='gantt'?'hidden':''}><button data-up="${a.id}" aria-label="Aumenta priorità">▲</button><button data-dn="${a.id}" aria-label="Diminuisci priorità">▼</button></div><span class="prionum">${S.pOrd==='gantt'?lista.indexOf(a)+1:a.prio}</span></div>
+  <div class="row" style="gap:6px"><div class="prio" ${S.pOrd==='gantt'||a.sum||a.stato==='conclusa'?'hidden':''}><button data-up="${a.id}" aria-label="Aumenta priorità">▲</button><button data-dn="${a.id}" aria-label="Diminuisci priorità">▼</button></div><span class="prionum">${S.pOrd==='gantt'?lista.indexOf(a)+1:a.prio}</span></div>
   <div style="min-width:0"><div style="font-weight:600">${esc(a.nome)}</div><div class="muted" style="font-size:12px"><span class="mono">${a._c.id}</span> ${esc(a._c.nome)} · ${a.ini?fmt(a.ini)+'–'+fmt(a.fin):'senza date'}${!a.attiva&&a.stato==='da fare'?` · manca: ${esc(a.manca)}`:''}</div>${can('edit')&&a.stato!=='conclusa'?`<div class="cdates"><input type="date" data-pd="${a.id}|ini" value="${a.ini||''}" aria-label="Inizio"><span class="muted">→</span><input type="date" data-pd="${a.id}|fin" value="${a.fin||''}" aria-label="Fine"></div>`:''}</div>
   <div class="row acts">${statoPill(a)}
    ${VW?'':a.stato==='da fare'?`<button class="btn sm" data-st="in corso" data-id="${a.id}" ${a.attiva?'':'disabled title="Non attiva"'}>Avvia</button>`:''}
@@ -631,7 +631,7 @@ function vPersone(){
    ${!VW&&a.stato==='conclusa'?`<button class="btn sm" data-st="in corso" data-id="${a.id}">Riapri</button>`:''}<button class="btn sm" data-anf="${a.id}" title="Note e foto">📝 ${(a.nt||[]).length+(a.ft||[]).length?((a.nt||[]).length+' note · '+(a.ft||[]).length+' foto'):'Note / foto'}</button>${can('edit')&&!VW?`<button class="btn sm" data-parc="${a.id}" title="Archivia l'attività (con le sue sottovoci)">🗄 Archivia</button>`:''}</div></div>`).join('')||'<div class="muted">Nessuna attività assegnata.</div>'}
  </div>${window.MNP?MNP.html(S.selP):''}</section></div>`;
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.selP=b.dataset.p;render()});
- const pIds=lista.filter(a=>a.stato!=='conclusa').map(a=>String(a.id)),pSw=(id,d)=>{const i=pIds.indexOf(String(id)),j=i+d;if(i<0||j<0||j>=pIds.length)return;[pIds[i],pIds[j]]=[pIds[j],pIds[i]];prioMove(pIds);render()};
+ const pIds=lista.filter(a=>a.stato!=='conclusa'&&!a.sum).map(a=>String(a.id)),pSw=(id,d)=>{const i=pIds.indexOf(String(id)),j=i+d;if(i<0||j<0||j>=pIds.length)return;{const x=findAtt(pIds[i]),y=findAtt(pIds[j]);if(!!(x.ini&&x.fin)!==!!(y.ini&&y.fin))return toastP('Le attività senza date restano dopo quelle con le date: dai prima le date')}[pIds[i],pIds[j]]=[pIds[j],pIds[i]];prioMove(pIds);render()};
  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>pSw(b.dataset.up,-1));
  document.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>pSw(b.dataset.dn,1));
  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{findAtt(b.dataset.id).stato=b.dataset.st;render()});
@@ -1250,7 +1250,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 }
 </script>
 <script>window.epTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.tapMenu&&MNX.tapMenu()}}})();</script>
-<script src="manutenzione.js?v=3.6.17"></script>
+<script src="manutenzione.js?v=3.6.18"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
