@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.19 — 2026-12-17
+- Segnalazioni di manutenzione (nota o ricambio): casella «👥 Metti nelle attività comuni» nel modulo e pulsante «👥 In comuni / Togli da comuni» sulla segnalazione. Le segnalazioni messe in comuni compaiono in «Attività comuni» insieme alle richieste di intervento: il primo libero le prende in carico e le chiude come sempre.
+
 ## 3.6.18 — 2026-12-17
 - Ingegneria › Attività assegnate: le frecce di priorità ora funzionano anche con attività che iniziano lo stesso giorno (a parità di inizio conta la priorità) e con attività senza date (ordinate tra loro, dopo quelle con le date). Frecce nascoste sulle attività riepilogo (le date vengono dalle sottovoci) e su quelle concluse.
 
