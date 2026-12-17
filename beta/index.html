@@ -325,6 +325,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 .subtabs button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 14px;cursor:pointer;font-weight:600;color:var(--fg);font-size:13px}
 .subtabs button:hover{border-color:var(--fg)}
 .subtabs button[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--onink)}
+.mn-wrapR .mn-it{grid-template-columns:6px minmax(0,1fr)}.mn-wrapR .mn-r{grid-column:2;justify-content:flex-start}
 .pchips{display:none;flex-wrap:wrap;gap:6px;margin-bottom:12px}.pchips button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font:inherit;font-weight:600;color:var(--fg);cursor:pointer}.pchips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--onink)}
 @media(max-width:760px){.pside{display:none}.pchips{display:flex}}
 /* Area manutenzione */
@@ -439,7 +440,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.6.16.1';
+const VERSIONE='3.6.16.2';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -1249,7 +1250,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 </script>
 <script>window.epTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.tapMenu&&MNX.tapMenu()}}})();</script>
 <script>window.betaTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.betaMenu&&MNX.betaMenu()}}})();</script>
-<script src="manutenzione.js?v=3.6.16.1b6"></script>
+<script src="manutenzione.js?v=3.6.16.2b6"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
