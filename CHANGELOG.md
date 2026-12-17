@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.16.1 — 2026-12-17 (solo Ergo Plan Beta, in prova)
+- Attività assegnate: le schede «Scadenza entro 2 mesi / oltre 2 mesi / Attività chiuse» ora si vedono anche su computer (prima erano nascoste e restava aperta solo «entro 2 mesi»); se «entro 2 mesi» è vuota si apre la scheda che ha attività.
+- Attività assegnate: nel gruppo dell'impianto, anche chiuso, compaiono i titoli delle attività (fino a 5).
+
 ## 3.6.16 — 2026-12-17
 - Manutenzione › Attività assegnate: tre schede «Scadenza entro 2 mesi» (comprese quelle in ritardo e le segnalazioni assegnate), «Scadenza oltre 2 mesi», «Attività chiuse» (completate e cambi produzione chiusi).
 - Scheda impianto: le procedure in «Da fare» e «Pianificate» sono raggruppate per frequenza (mensili, bimestrali, trimestrali, semestrali, annuali, … e «A evento»).
