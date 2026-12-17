@@ -325,6 +325,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 .subtabs button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 14px;cursor:pointer;font-weight:600;color:var(--fg);font-size:13px}
 .subtabs button:hover{border-color:var(--fg)}
 .subtabs button[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--onink)}
+.mn-wrapR .mn-it{grid-template-columns:6px minmax(0,1fr)}.mn-wrapR .mn-r{grid-column:2;justify-content:flex-start}
 .pchips{display:none;flex-wrap:wrap;gap:6px;margin-bottom:12px}.pchips button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font:inherit;font-weight:600;color:var(--fg);cursor:pointer}.pchips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--onink)}
 @media(max-width:760px){.pside{display:none}.pchips{display:flex}}
 /* Area manutenzione */
@@ -439,7 +440,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.6.16';
+const VERSIONE='3.6.17';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -627,7 +628,7 @@ function vPersone(){
   <div class="row acts">${statoPill(a)}
    ${VW?'':a.stato==='da fare'?`<button class="btn sm" data-st="in corso" data-id="${a.id}" ${a.attiva?'':'disabled title="Non attiva"'}>Avvia</button>`:''}
    ${!VW&&a.stato==='in corso'?`<button class="btn sm" data-st="da fare" data-id="${a.id}" title="Torna a non avviata">Annulla avvio</button><button class="btn sm pri" data-st="conclusa" data-id="${a.id}">Concludi</button>`:''}
-   ${!VW&&a.stato==='conclusa'?`<button class="btn sm" data-st="in corso" data-id="${a.id}">Riapri</button>`:''}<button class="btn sm" data-anf="${a.id}" title="Note e foto">📝 ${(a.nt||[]).length+(a.ft||[]).length?((a.nt||[]).length+' note · '+(a.ft||[]).length+' foto'):'Note / foto'}</button></div></div>`).join('')||'<div class="muted">Nessuna attività assegnata.</div>'}
+   ${!VW&&a.stato==='conclusa'?`<button class="btn sm" data-st="in corso" data-id="${a.id}">Riapri</button>`:''}<button class="btn sm" data-anf="${a.id}" title="Note e foto">📝 ${(a.nt||[]).length+(a.ft||[]).length?((a.nt||[]).length+' note · '+(a.ft||[]).length+' foto'):'Note / foto'}</button>${can('edit')&&!VW?`<button class="btn sm" data-parc="${a.id}" title="Archivia l'attività (con le sue sottovoci)">🗄 Archivia</button>`:''}</div></div>`).join('')||'<div class="muted">Nessuna attività assegnata.</div>'}
  </div>${window.MNP?MNP.html(S.selP):''}</section></div>`;
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.selP=b.dataset.p;render()});
  const pIds=lista.filter(a=>a.stato!=='conclusa').map(a=>String(a.id)),pSw=(id,d)=>{const i=pIds.indexOf(String(id)),j=i+d;if(i<0||j<0||j>=pIds.length)return;[pIds[i],pIds[j]]=[pIds[j],pIds[i]];prioMove(pIds);render()};
@@ -635,6 +636,7 @@ function vPersone(){
  document.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>pSw(b.dataset.dn,1));
  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{findAtt(b.dataset.id).stato=b.dataset.st;render()});
  document.querySelectorAll('[data-anf]').forEach(b=>b.onclick=()=>aNF(b.dataset.anf));
+ document.querySelectorAll('[data-parc]').forEach(b=>b.onclick=()=>{const id=b.dataset.parc,c=S.commesse.find(k=>k.att.some(x=>x.id==id));if(!c)return;const i=c.att.findIndex(x=>x.id==id),a=c.att[i],n=cSub(c,i).length;if(!confirm('Archiviare «'+a.nome+'»'+(n?' e le sue '+n+' sottovoci':'')+'?\n\nLa trovi poi in «🗄 Lavori archiviati» (Commesse).'))return;arcPut(c,a.id)});
  document.querySelectorAll('[data-pd]').forEach(el=>el.onchange=()=>{const [id,f]=el.dataset.pd.split('|'),a=findAtt(id),oi=a.ini,of=a.fin;a[f]=el.value;if(a.ini&&a.fin&&a.fin<a.ini){if(f==='ini')a.fin=a.ini;else a.ini=a.fin}depShift(a,oi,of);render()});
  const pl=$('#plist');document.querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>{S.pOrd=b.dataset.po;render()});
  if(pl&&window.Sortable&&lista.length>1&&S.pOrd==='prio')Sortable.create(pl,{animation:160,delay:280,delayOnTouchOnly:false,touchStartThreshold:6,filter:'button,input',preventOnFilter:false,ghostClass:'drag-ghost',chosenClass:'drag-chosen',
@@ -1248,7 +1250,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 }
 </script>
 <script>window.epTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.tapMenu&&MNX.tapMenu()}}})();</script>
-<script src="manutenzione.js?v=3.6.16"></script>
+<script src="manutenzione.js?v=3.6.17"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";

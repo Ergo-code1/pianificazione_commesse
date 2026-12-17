@@ -1,6 +1,7 @@
 # Changelog
 
-## 3.6.16.2 — 2026-12-17 (solo Ergo Plan Beta, in prova)
+## 3.6.17 — 2026-12-17
+- Ingegneria › Attività assegnate: pulsante «🗄 Archivia» su ogni attività (con le sue sottovoci), come nella commessa.
 - Attività assegnate › «Scadenza entro 2 mesi»: le segnalazioni assegnate sono raggruppate per impianto come le attività (titoli visibili anche a gruppo chiuso, numero e urgenza); aprendo il gruppo i pulsanti stanno sotto il testo, che non è più schiacciato.
 - Attività assegnate: le schede «Scadenza entro 2 mesi / oltre 2 mesi / Attività chiuse» ora si vedono anche su computer (prima erano nascoste e restava aperta solo «entro 2 mesi»); se «entro 2 mesi» è vuota si apre la scheda che ha attività.
 - Attività assegnate: nel gruppo dell'impianto, anche chiuso, compaiono i titoli delle attività (fino a 5).
