@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.5 — 2026-12-17
+- Documenti dell'impianto: nuovo campo «Note» per specificare di che allegato si tratta (anche in Modifica); la nota compare nell'elenco documenti.
+- Chiusura cambio produzione: il codice mano (EOAT) si sceglie da un elenco con campo di ricerca (si può ancora scrivere un codice non in elenco).
+- Le EOAT montate vengono ricordate per impianto: al cambio successivo sullo stesso impianto compaiono in cima («Già usate su questo impianto», con numero di volte e ultima data). Lo storico parte anche dai cambi già chiusi.
+
 ## 3.6.4 — 2026-12-16
 - Manutenzione: i cambi produzione chiusi si possono modificare (data, esecutore, ore, mano e stato, note) dai responsabili o da chi ha eseguito l'intervento, da Storico e Completate.
 
