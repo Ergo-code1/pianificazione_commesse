@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.13 — 2026-12-17
+- Chiusura cambio produzione (manutentore): pulsante «🚫 Nessuna EOAT» per chiudere l'intervento senza codice mano e senza stato mano (ripristinabile con «↩ Scegli la EOAT», anche da «Modifica»). Nelle informazioni del cambio compare «nessuna EOAT».
+
 ## 3.6.12 — 2026-12-17
 - Cambi produzione › carica Excel: oltre a «Metti in coda» e «Sovrascrivi tutto», due nuove scelte che mantengono le altre righe: «Sovrascrivi le date del file» (sostituisce solo le righe con le date di inizio presenti nel file) e «Sovrascrivi dal… al…» (sostituisce le righe con inizio nel periodo e inserisce le righe del file di quel periodo). Righe chiuse e avviamenti non vengono toccati; se una riga è uguale (linea, prodotto, data) mantiene manutentore e montastampi.
 
