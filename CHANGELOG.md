@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.15 — 2026-12-17
+- Pianificazione con filtro procedura: «Da pianificare» elenca quella procedura su ogni impianto (una riga per impianto, con stato e scadenza) invece degli impianti; si selezionano (tutte o alcune), si sceglie data e manutentore e «Pianifica selezionate» le pianifica tutte insieme. Opzione «Mostra anche quelle non ancora in scadenza».
+
 ## 3.6.14 — 2026-12-17
 - Manutenzione › Pianificazione: oltre alla zona, filtri per impianto e per procedura (con «🏢 Solo fornitore esterno»; le procedure da fornitore esterno sono segnate 🏢). I filtri valgono per riquadri, elenchi, calendario e riepilogo annuale; «Azzera filtri» li toglie tutti.
 
