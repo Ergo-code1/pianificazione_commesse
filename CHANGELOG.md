@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.14 — 2026-12-17
+- Manutenzione › Pianificazione: oltre alla zona, filtri per impianto e per procedura (con «🏢 Solo fornitore esterno»; le procedure da fornitore esterno sono segnate 🏢). I filtri valgono per riquadri, elenchi, calendario e riepilogo annuale; «Azzera filtri» li toglie tutti.
+
 ## 3.6.13 — 2026-12-17
 - Chiusura cambio produzione (manutentore): pulsante «🚫 Nessuna EOAT» per chiudere l'intervento senza codice mano e senza stato mano (ripristinabile con «↩ Scegli la EOAT», anche da «Modifica»). Nelle informazioni del cambio compare «nessuna EOAT».
 
