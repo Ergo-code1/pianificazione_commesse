@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.6 — 2026-12-17
+- Chiusura cambio produzione (manutentore): scelta obbligatoria «Procedo con l'avviamento» / «Da ripianificare».
+- «Da ripianificare»: si apre un'attività «▶ Avviamento» in «Cambi produzione», da assegnare (data da pianificare con «Modifica»); alla chiusura si inseriscono tempo e note. La produzione vede sul cambio «⚠ Setup fatto, da verificare in avviamento», poi «✓ Avviamento verificato».
+- Tempo impiegato in ore e minuti (due caselle) nella chiusura dei cambi (manutentore e montastampi) e negli interventi non programmati; i tempi si leggono come «1 h 30 min».
+
 ## 3.6.5 — 2026-12-17
 - Documenti dell'impianto: nuovo campo «Note» per specificare di che allegato si tratta (anche in Modifica); la nota compare nell'elenco documenti.
 - Chiusura cambio produzione: il codice mano (EOAT) si sceglie da un elenco con campo di ricerca (si può ancora scrivere un codice non in elenco).
