@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.16 — 2026-12-17
+- Manutenzione › Attività assegnate: tre schede «Scadenza entro 2 mesi» (comprese quelle in ritardo e le segnalazioni assegnate), «Scadenza oltre 2 mesi», «Attività chiuse» (completate e cambi produzione chiusi).
+- Scheda impianto: le procedure in «Da fare» e «Pianificate» sono raggruppate per frequenza (mensili, bimestrali, trimestrali, semestrali, annuali, … e «A evento»).
+
 ## 3.6.15 — 2026-12-17
 - Pianificazione con filtro procedura: «Da pianificare» elenca quella procedura su ogni impianto (una riga per impianto, con stato e scadenza) invece degli impianti; si selezionano (tutte o alcune), si sceglie data e manutentore e «Pianifica selezionate» le pianifica tutte insieme. Opzione «Mostra anche quelle non ancora in scadenza».
 
