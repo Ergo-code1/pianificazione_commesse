@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.10.1 — 2026-12-17 (solo Ergo Plan Beta, in prova)
+- Ingegneria › lavori archiviati: nuova finestra «🗄 Lavori archiviati» con ricerca e anno; lavori raggruppati per commessa di provenienza (quelli senza commessa o delle segnalazioni da altri reparti in «📂 Vari»); per ogni lavoro e sottovoce si consultano note e foto. Ripristina ed Elimina come prima.
+- Commessa chiusa → «🏭 Crea impianto in manutenzione»: categoria, nome, commessa, cliente e descrizione; si scelgono le note e le foto da trasferire (tutte, nessuna o una parte, anche dei lavori archiviati). Le note compaiono nella scheda impianto («Note delle manutenzioni»), le foto diventano documenti dell'impianto. La commessa ricorda l'impianto creato.
+
 ## 3.6.10 — 2026-12-17
 Pubblicate in Ergo Plan le modifiche provate sulla Beta (3.6.9.1–3.6.9.3):
 - Elenco Impianti: una EOAT indicata «Da manutenere» o «In forte degrado» dal manutentore lo mostra sulla scheda (colore e scritta) al posto di «In regola», finché non viene eseguita una manutenzione sulla EOAT.
