@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.11.1 — 2026-12-17 (solo Ergo Plan Beta, in prova)
+- Cambi produzione › carica Excel: oltre a «Metti in coda» e «Sovrascrivi tutto», due nuove scelte che mantengono le altre righe: «Sovrascrivi le date del file» (sostituisce solo le righe con le date di inizio presenti nel file) e «Sovrascrivi dal… al…» (sostituisce le righe con inizio nel periodo e inserisce le righe del file di quel periodo). Righe chiuse e avviamenti non vengono toccati; se una riga è uguale (linea, prodotto, data) mantiene manutentore e montastampi.
+
 ## 3.6.11 — 2026-12-17
 Pubblicate in Ergo Plan le modifiche provate sulla Beta (3.6.10.1–3.6.10.2):
 - Lavori archiviati: ogni lavoro e sottovoce si apre sempre (pulsante «📝 Apri» o toccando il nome) con dettagli (persona, periodo, stato, sottovoci), note e foto, anche se non ce ne sono.
