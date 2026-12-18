@@ -1,6 +1,7 @@
 # Changelog
 
-## 3.6.22.3 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+## 3.6.23 — 2026-12-18
+Pubblicate in Ergo Plan le modifiche provate sulla Beta (3.6.22.1–3.6.22.3):
 - Procedure assegnate agli impianti più leggere: non vengono più salvati i campi vuoti o al valore normale (nessun componente, nessun manutentore, nessuna esecuzione, nessun evento, procedura del tipo). Le assegnazioni esistenti vengono alleggerite da sole al primo salvataggio; il funzionamento non cambia.
 - Storico interventi: scarica solo i mesi che servono. Senza date si vedono gli ultimi 3 mesi dell'anno scelto (scritto nel conteggio); con «Dal / Al» i mesi del periodo. Anche i cambi produzione seguono lo stesso periodo.
 - Scheda impianto: lo storico dell'anno in corso e del precedente; pulsante «Carica anche gli anni prima del …» per gli altri.
