@@ -34,21 +34,7 @@ s=rep(s,"window.FB={msg:'',key:null,","""window.FB={msg:'',key:null,
   for(const [c] of P){prog('Copia '+c+'…');const qs=await getDocs(collection(db,c));for(const x of qs.docs)await setDoc(bdoc(db,c,x.id),x.data())}
   prog('Copia manutenzioni…');const m=await getDoc(doc(db,'app','manut'));if(m.exists())await setDoc(bdoc(db,'app','manut'),m.data());
   prog('Copia pianificazione…');const st=await getDoc(doc(db,'app','stato'));if(!st.exists())throw new Error('dati di Ergo Plan non trovati');await setDoc(bdoc(db,'app','stato'),st.data())},""")
-# storico diviso per mese (beta_manutStorico/{anno}_MM): ogni documento resta sotto 1 MB
-s=rep(s,"txY:(y,b,l)=>txMerge(bdoc(db,'manutStorico',String(y)),b,l),",
-"""txY:async(y,b,l)=>{y=String(y);const mo=a=>String(a&&a.chiusa||'').slice(5,7)||'00',grp=arr=>{const g={};(arr||[]).forEach(a=>(g[mo(a)]=g[mo(a)]||[]).push(a));return g};
-  const lg=await getDoc(bdoc(db,'manutStorico',y)),leg=lg.exists()&&((fsDec(lg.data()).att)||[]).length>0;
-  const gb=grp(b&&b.att),gl=grp(l&&l.att),out=[];
-  for(const m of new Set([...Object.keys(gb),...Object.keys(gl)])){const bb={att:gb[m]||[]},ll={att:gl[m]||[]};
-   if(!leg&&stab(bb)===stab(ll)&&FBM._ym&&FBM._ym[y+'_'+m]){out.push(...FBM._ym[y+'_'+m]);continue}
-   const r=await txMerge(bdoc(db,'manutStorico',y+'_'+m),bb,ll);FBM._ym=FBM._ym||{};FBM._ym[y+'_'+m]=r.att||[];out.push(...(r.att||[]))}
-  if(leg)await setDoc(bdoc(db,'manutStorico',y),{att:[],spostato:1});
-  return{att:out}},""")
-s=rep(s,"getY:async y=>{const d=fsGet(await getDoc(bdoc(db,'manutStorico',String(y))));return d?(d.att||[]):[]},",
-"""getY:async y=>{y=String(y);const ps=['',...Array.from({length:13},(x,i)=>'_'+String(i).padStart(2,'0'))];
-  const ds=await Promise.all(ps.map(p=>getDoc(bdoc(db,'manutStorico',y+p)).then(fsGet)));const mp=new Map();FBM._ym=FBM._ym||{};
-  ds.forEach((d,i)=>{const a=d?(d.att||[]):[];if(i)FBM._ym[y+ps[i]]=a;a.forEach(x=>mp.set(x.id,x))});return[...mp.values()]},""")
-s=rep(s,"saveY:async(y,arr)=>RIP()||setDoc(bdoc(db,'manutStorico',String(y)),fsEnc({att:arr})),","saveY:async(y,arr)=>RIP()||FBM.txY(y,{att:[]},{att:arr}),")
+# storico diviso per mese: ora anche in produzione (index.html, FBM.txY/getY/saveY), qui nessuna sostituzione
 # pulsante nascosto: 5 tocchi sul titolo
 s=rep(s,"<h1 onclick=\"window.epTap&&epTap()\">Ergo Plan Beta <span class=\"rev\">v${VERSIONE}</span></h1><div cl","<h1 onclick=\"window.betaTap&&betaTap()\">Ergo Plan Beta <span class=\"rev\">v${VERSIONE}</span></h1><div cl")
 s=re.sub(r'manutenzione\.js\?v=([0-9.]+)',r'manutenzione.js?v=\1b6',s)

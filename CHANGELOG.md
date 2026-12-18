@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6.22 — 2026-12-18
+- Ergo Plan salva lo storico come Ergo Plan Beta: un documento per mese (manutStorico/{anno}_MM) invece di uno per anno, così nessun documento arriva al limite di 1 MB. Lo storico di un anno già salvato viene spostato nei documenti dei mesi al primo salvataggio di quell'anno (il documento dell'anno resta vuoto, segnato «spostato»); la lettura unisce sempre anno e mesi, quindi nulla va perso anche durante lo spostamento. Vale anche per l'archivio dei cambi produzione chiusi.
+- Controlli di dimensione (importazioni, archivio cambi) fatti mese per mese.
+- make_beta.py: la Beta non ha più una versione propria dello storico, usa la stessa della produzione (sulle collezioni beta_).
+
 ## 3.6.21 — 2026-12-18
 Pubblicate in Ergo Plan le modifiche provate sulla Beta (3.6.20.1–3.6.20.3):
 - Storico interventi raggruppato in «Preventive», «Straordinarie e non programmate», «Segnalazioni» e «Cambi produzione», con nuovo filtro «Tipo». Le tendine sono chiuse e mostrano solo il numero; il contenuto viene caricato quando si apre la tendina. Senza filtri si vedono le 50 più recenti, con l'avviso di usare i filtri per le altre; con i filtri si vedono tutte fino a 100 e, oltre, sono divise in pagine da 50 («« ‹ Pagina x di y › »»). L'esportazione Excel comprende tutte quelle filtrate.

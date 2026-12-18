@@ -1,5 +1,5 @@
 // Ergo Plan – Area Manutenzione
-// Dati su Firestore: app/manut (configurazione + attività aperte), manutStorico/{anno} (attività chiuse),
+// Dati su Firestore: app/manut (configurazione + attività aperte), manutStorico/{anno}_MM (attività chiuse, un documento per mese),
 // manutFoto/{id} e manutDoc/{id} (foto e documenti, max ~700 KB ciascuno).
 (function(){
 const MN={tab:null,f:{imp:'',stato:'',man:'',proc:'',q:'',da:'',a:''},anno:String(new Date().getFullYear()),ready:false,cfgImp:null,cfgTipo:'',ex:null,focus:null,tmpSteps:[],tmpDoc:null};
@@ -81,6 +81,8 @@ function onRemote(d){const txt=stab(d||{});if(txt===lastM)return;const loc=MN.ba
 function onProc(d){MN.procL=true;MN.pdoc=d&&d.proc||null;if(MN.mainL&&(!M.proc||!M.proc.length)){const m0=lastM;lastM='';onRemote(JSON.parse(m0||'{}'))}}
 function start(){if(!window.FBM||window.FBM._u)return;MN.err=null;window.FBM.listenDoc&&window.FBM.listenDoc('manutDoc','_proc',onProc,er=>{MN.procErr=FB.err(er);mt('Procedure non leggibili: '+MN.procErr);onProc(null)});window.FBM.listen(d=>{if(d===null){MN.ready=true;if(isR()&&!M.tipi.length)seedBase();refresh();return}onRemote(d)},er=>{MN.err=FB.err(er);draw()})}
 const HB={},HT={};
+// lo storico è salvato un documento per mese (manutStorico/{anno}_MM): il limite di 1 MB vale per ogni mese
+const ymBig=arr=>{const g={};(arr||[]).forEach(a=>{const k=String(a&&a.chiusa||'').slice(5,7)||'00';g[k]=(g[k]||0)+JSON.stringify(a).length+1});return Math.max(0,...Object.values(g))>900000};
 async function storico(y,force){y=String(y);if(!H[y]||force||Date.now()-(HT[y]||0)>60000){const l=await window.FBM.getY(y).catch(er=>{mt('Storico non leggibile: '+FB.err(er));return null});if(l){const ob=HB[y];HB[y]=JSON.parse(JSON.stringify(l));HT[y]=Date.now();H[y]=H[y]&&ob&&!force?window.EPM.mergeVal(ob,H[y],l):l}else if(!H[y])H[y]=[]}return H[y]}
 // salva lo storico dell'anno fondendolo con le chiusure fatte da altri
 async function saveYm(y){y=String(y);const loc={att:JSON.parse(JSON.stringify(H[y]||[]))};const out=await window.FBM.txY(y,{att:HB[y]||[]},loc);const now=H[y]||[];H[y]=window.EPM.mergeVal(loc.att,now,out.att||[]);HB[y]=JSON.parse(JSON.stringify(out.att||[]));HT[y]=Date.now();return H[y]}
@@ -566,7 +568,7 @@ async function cpArchAll(){if(MN._cpA||!MN.ready||(MN._cpE&&Date.now()-MN._cpE<3
  try{const by={};D.forEach(x=>(by[cpKy(x)]=by[cpKy(x)]||[]).push(x));R.forEach(r=>by[r.y]=by[r.y]||[]);
   for(const y of Object.keys(by)){const arr=await storico(y,true),ids=new Set([...R.filter(r=>r.y===y).map(r=>r.id),...by[y].map(x=>x.id)]);
    const a2=arr.filter(c=>!ids.has(c.id)).concat(by[y].map(x=>{const c=JSON.parse(JSON.stringify(x));['_cy','ord','grp','car','da','presa','monP'].forEach(k=>delete c[k]);Object.keys(c).forEach(k=>{if(c[k]==null||c[k]==='')delete c[k]});c._arch=tdy();return c}));
-   if(JSON.stringify(a2).length>900000){mt('Archivio cambi '+y.slice(2)+' vicino al limite di 1 MB: avvisa l\'assistenza');throw new Error('archivio pieno')}
+   if(ymBig(a2)){mt('Archivio cambi '+y.slice(2)+': un mese è vicino al limite di 1 MB, avvisa l\'assistenza');throw new Error('archivio pieno')}
    H[y]=a2;await saveYm(y);by[y].forEach(x=>x._cy=y)}
   M.cpRm=(M.cpRm||[]).filter(r=>!R.includes(r));MN._cpE=0;MN._cpA=0;saveM()}catch(e){MN._cpE=Date.now();console.warn('archivio cambi',e)}finally{MN._cpA=0}}
 // cambi chiusi: righe del piano + archivio (vale la riga del piano, se c'è ancora)
@@ -1291,7 +1293,7 @@ async function spRun(){if(!isR())return mt('Solo admin o responsabile manutenzio
     last=ch;next=addM(p.tipo==='cal'?d:ch,p.int);d=next;k++;n++;if(!fI[i.id]||fI[i.id]>ch)fI[i.id]=ch}
    if(k){upd.push({id:s.id,last,next});M.att.forEach(x=>{if(x.ass===s.id&&!x.chiusa&&(!x.due||x.due<=a)&&!(x.ok||[]).some(Boolean))drop.add(x.id)})}}
   if(!n){MN._sp=0;return mt('Nessuna manutenzione da registrare nel periodo (procedure non ancora scadute o a evento)')}
-  for(const y of Object.keys(add)){const arr=await storico(y,true);if(!arr)throw new Error('storico '+y+' non leggibile');if(JSON.stringify(arr.concat(add[y])).length>900000)throw new Error('lo storico del '+y+' supererebbe 1 MB')}
+  for(const y of Object.keys(add)){const arr=await storico(y,true);if(!arr)throw new Error('storico '+y+' non leggibile');if(ymBig(arr.concat(add[y])))throw new Error('un mese dello storico del '+y+' supererebbe 1 MB')}
   for(const y of Object.keys(add).sort()){H[y].push(...add[y]);await saveYm(y);if(!(M.anni||[]).includes(y))(M.anni=M.anni||[]).push(y)}
   upd.forEach(u=>{const s=M.ass.find(x=>x.id===u.id);if(s){s.last=u.last;s.next=u.next;s.incompleto=null}});
   Object.entries(fI).forEach(([id,d])=>{const i=I(id);if(i&&(!i.avviato||i.avviato>d))i.avviato=d});
@@ -1318,7 +1320,7 @@ async function mxImp(f){if(!isR())return mt('Solo admin o responsabile manutenzi
  if(!n)return mt('Nessuna data da importare'+(err.length?' · '+err.length+' righe scartate':''));
  if(!confirm('Importare '+n+' manutenzioni eseguite su '+upd.length+' procedure?'+(err.length?'\n\nScartate '+err.length+' righe:\n'+err.slice(0,12).join('\n'):'')+'\n\nLe scadenze vengono ricalcolate; le attività non iniziate pianificate prima della nuova scadenza vengono tolte (ripianificale con «Pianificazione automatica»).'))return;
  MN._mx=1;mt('Importazione in corso…');try{
-  for(const y of Object.keys(add)){const arr=await storico(y,true);if(!arr)throw new Error('storico '+y+' non leggibile');if(JSON.stringify(arr.concat(add[y])).length>900000)throw new Error('lo storico del '+y+' supererebbe 1 MB')}
+  for(const y of Object.keys(add)){const arr=await storico(y,true);if(!arr)throw new Error('storico '+y+' non leggibile');if(ymBig(arr.concat(add[y])))throw new Error('un mese dello storico del '+y+' supererebbe 1 MB')}
   for(const y of Object.keys(add).sort()){H[y].push(...add[y]);await saveYm(y);if(!(M.anni||[]).includes(y))(M.anni=M.anni||[]).push(y)}
   const drop=new Set();upd.forEach(u=>{const s=M.ass.find(x=>x.id===u.id);if(!s)return;s.last=u.last;s.next=u.next;s.evt=u.evt;s.incompleto=null;
    M.att.forEach(x=>{if(x.ass===s.id&&!x.chiusa&&!(x.ok||[]).some(Boolean)&&(!x.due||!s.next||x.due<s.next))drop.add(x.id)});const i=I(s.imp);if(i&&(!i.avviato||i.avviato>u.first))i.avviato=u.first});

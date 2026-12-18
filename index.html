@@ -440,7 +440,7 @@ details.pgrp>summary{cursor:pointer;list-style:none}details.pgrp>summary::before
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const VERSIONE='3.6.21';
+const VERSIONE='3.6.22';
 // mantiene la posizione di scorrimento durante i ridisegni
 let _ksD=0,_ksT=null;
 function KS(fn){if(_ksD)return fn();_ksD=1;const y=window.scrollY,x=window.scrollX,tab=S.tab+'|'+S.gView,sel='.gwrap,.tablewrap,.list,.mn-box,#mnOvl,#gOvl,.dep,[data-ks]',old=[...document.querySelectorAll(sel)].map(e=>[e.scrollLeft,e.scrollTop]);
@@ -1250,7 +1250,7 @@ function vImp(){const A=isAdm_(),pR=p=>!!((S.pInfo||{})[p]||{}).resp;
 }
 </script>
 <script>window.epTap=(()=>{let n=0,t=0;return()=>{const k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;window.MNX&&MNX.tapMenu&&MNX.tapMenu()}}})();</script>
-<script src="manutenzione.js?v=3.6.21"></script>
+<script src="manutenzione.js?v=3.6.22"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,sendPasswordResetEmail,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1341,10 +1341,19 @@ window.FBM={_u:null,
  stop(){this._u&&this._u();this._u=null;this._u2&&this._u2();this._u2=null},
  save:async d=>RIP()||setDoc(doc(db,'app','manut'),fsEnc(d)),
  txMain:(b,l)=>txMerge(doc(db,'app','manut'),b,l),
- txY:(y,b,l)=>txMerge(doc(db,'manutStorico',String(y)),b,l),
+ txY:async(y,b,l)=>{y=String(y);const mo=a=>String(a&&a.chiusa||'').slice(5,7)||'00',grp=arr=>{const g={};(arr||[]).forEach(a=>(g[mo(a)]=g[mo(a)]||[]).push(a));return g};
+  const lg=await getDoc(doc(db,'manutStorico',y)),leg=lg.exists()&&((fsDec(lg.data()).att)||[]).length>0;
+  const gb=grp(b&&b.att),gl=grp(l&&l.att),out=[];
+  for(const m of new Set([...Object.keys(gb),...Object.keys(gl)])){const bb={att:gb[m]||[]},ll={att:gl[m]||[]};
+   if(!leg&&stab(bb)===stab(ll)&&FBM._ym&&FBM._ym[y+'_'+m]){out.push(...FBM._ym[y+'_'+m]);continue}
+   const r=await txMerge(doc(db,'manutStorico',y+'_'+m),bb,ll);FBM._ym=FBM._ym||{};FBM._ym[y+'_'+m]=r.att||[];out.push(...(r.att||[]))}
+  if(leg)await setDoc(doc(db,'manutStorico',y),{att:[],spostato:1});
+  return{att:out}},
  getMain:async()=>fsGet(await getDoc(doc(db,'app','manut'))),
- getY:async y=>{const d=fsGet(await getDoc(doc(db,'manutStorico',String(y))));return d?(d.att||[]):[]},
- saveY:async(y,arr)=>RIP()||setDoc(doc(db,'manutStorico',String(y)),fsEnc({att:arr})),
+ getY:async y=>{y=String(y);const ps=['',...Array.from({length:13},(x,i)=>'_'+String(i).padStart(2,'0'))];
+  const ds=await Promise.all(ps.map(p=>getDoc(doc(db,'manutStorico',y+p)).then(fsGet)));const mp=new Map();FBM._ym=FBM._ym||{};
+  ds.forEach((d,i)=>{const a=d?(d.att||[]):[];if(i)FBM._ym[y+ps[i]]=a;a.forEach(x=>mp.set(x.id,x))});return[...mp.values()]},
+ saveY:async(y,arr)=>RIP()||FBM.txY(y,{att:[]},{att:arr}),
  putBlob:async(c,id,o)=>RIP()||setDoc(doc(db,c,id),fsEnc(o)),
  getBlob:async(c,id)=>fsGet(await getDoc(doc(db,c,id))),
  delBlob:(c,id)=>deleteDoc(doc(db,c,id)),
