@@ -7,8 +7,10 @@ PROVE = ['Cambi produzione › Chiuse / Tutte: ricerca, chiuse dalla più recent
          'Spazio dati (peso di ogni documento e sezione) + avviso 1 MB anche su app/stato',
          'Attività chiuse delle persone: nei dati solo ultimi 60 giorni (le altre nello storico), elenco a pagine',
          'Cambi chiusi: nel piano solo ultimi 15 giorni, gli altri nell\'archivio; viste che leggono anche l\'archivio',
-         'Elenchi a pagine: segnalazioni archiviate, produzione, altri reparti, registro, storico produzione']
-BETA_N = 2
+         'Elenchi a pagine: segnalazioni archiviate, produzione, altri reparti, registro, storico produzione',
+         'Procedure assegnate più leggere (senza campi vuoti o al valore normale)',
+         'Storico interventi: scarica solo i mesi del periodo (di default ultimi 3 mesi); scheda impianto e Pareto: ultimi 2 anni, gli altri su richiesta']
+BETA_N = 3
 
 def applica(s, m):
     def rep(a, b, n=1):
@@ -122,6 +124,45 @@ const cpAnni=()=>{const y=tdy().slice(0,4);return [y,String(+y-1)]};
         "async function vPPian(){const m=MN.pm||(MN.pm=tdy().slice(0,7));const _cpA=(await cpMix([m.slice(0,4)])).filter(x=>!x.avR&&!cpLive(x));")
     rep(" const ev={};CPA().filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x.ini||''))", " const ev={};[...CPA(),..._cpA].filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x.ini||''))")
     rep("CPE=eoI?(M.cp||[]).filter(x=>x.chiusa&&!x.avR&&eoMine(x.mano,i))", "CPE=eoI?(await cpMix(cpAnni())).filter(x=>x.chiusa&&!x.avR&&eoMine(x.mano,i))")
+
+
+    # ================= Beta 3.6.22.3: procedure assegnate leggere, meno storico da scaricare =================
+    # procedure assegnate: niente campi vuoti o al valore normale (comp, man, last, incompleto vuoti; evt=false; std=true). next resta sempre.
+    rep("function assign(impId,procId,next,man,comp,std){const a={id:nid('s'),imp:impId,comp:comp||null,proc:procId,next:next||null,last:null,evt:false,man:man||null,std:std!==false}",
+        "function assign(impId,procId,next,man,comp,std){const a=assPack({id:nid('s'),imp:impId,comp:comp||null,proc:procId,next:next||null,last:null,evt:false,man:man||null,std:std!==false})")
+    rep("const FATTE_GG=60,CP_GG=15;", """const FATTE_GG=60,CP_GG=15;
+function assPack(s){if(!s)return s;['comp','man','last','incompleto'].forEach(k=>{if(s[k]==null||s[k]==='')delete s[k]});if(s.evt===false)delete s.evt;if(s.std===true)delete s.std;return s}
+const assFat=s=>['comp','man','last','incompleto'].some(k=>k in s&&(s[k]==null||s[k]===''))||s.evt===false||s.std===true;""")
+    rep(" if(ch)saveM()}\nconst cpAnni=", " if((M.ass||[]).some(assFat)){M.ass.forEach(assPack);ch=1}\n if(ch)saveM()}\nconst cpAnni=")
+
+    # lettura dello storico solo per i mesi che servono (documenti {anno}_MM + eventuale documento dell'anno non ancora diviso)
+    reps("getY:async y=>{", "getYM:async(y,ps)=>Promise.all(ps.map(p=>getDoc(doc(db,'manutStorico',String(y)+p)).then(fsGet).then(d=>d?(d.att||[]):[]))),\n getY:async y=>{")
+    rep("// elenco a pagine: fino a 100 righe tutte", r"""// storico di alcuni mesi soltanto (sola lettura): non tocca H[y], che resta l'anno intero per chi salva
+const HMc={};
+async function stoMesi(y,mesi){y=String(y);if(H[y]&&Date.now()-(HT[y]||0)<60000)return H[y].filter(a=>mesi.includes(String(a.chiusa||'').slice(5,7)));
+ const ps=['',...mesi.map(m=>'_'+m)],t=Date.now(),need=ps.filter(p=>!HMc[y+p]||t-HMc[y+p].t>60000);
+ if(need.length){try{const r=await window.FBM.getYM(y,need);need.forEach((p,k)=>HMc[y+p]={t,a:r[k]})}catch(er){mt('Storico non leggibile: '+FB.err(er))}}
+ const mp=new Map();ps.forEach(p=>((HMc[y+p]||{}).a||[]).forEach(a=>{if(p||mesi.includes(String(a.chiusa||'').slice(5,7)))mp.set(a.id,a)}));return [...mp.values()]}
+// mesi dello Storico interventi: quelli tra Dal e Al, altrimenti gli ultimi 3 mesi dell'anno scelto
+const MM=k=>String(k).padStart(2,'0');
+function stoPer(y){const f=MN.f,c=tdy();if(f.da||f.a){const d=f.da&&f.da.slice(0,4)===y?+f.da.slice(5,7):f.da&&f.da.slice(0,4)>y?13:1,a=f.a&&f.a.slice(0,4)===y?+f.a.slice(5,7):f.a&&f.a.slice(0,4)<y?0:12;const r=[];for(let k=d;k<=a;k++)r.push(MM(k));return r}
+ const fine=y===c.slice(0,4)?+c.slice(5,7):12;return [fine-2,fine-1,fine].filter(k=>k>=1).map(MM)}
+const stoPerL=(y,SM)=>MN.f.da||MN.f.a?' nel periodo scelto':SM.length?` negli ultimi mesi (${SM[0]}–${SM[SM.length-1]}/${y}): per gli altri mesi usa Dal / Al`:'';
+// elenco a pagine: fino a 100 righe tutte""")
+    rep("async function vSto(){\n const y=MN.anno,C_=await stoCP(y),list_=(await storico(y)).filter(",
+        "async function vSto(){\n const y=MN.anno,SM=(MN._stoM=stoPer(y)),C_=await stoCP(y),list_=(await stoMesi(y,SM)).filter(")
+    rep(" nel ${y} · <button class=\"btn sm\" onclick=\"MNX.xls()\">", "${stoPerL(y,SM)} · <button class=\"btn sm\" onclick=\"MNX.xls()\">")
+    rep("x.chiusa&&x.chiusa.slice(0,4)===y&&(cpOk(x)||x.oreM!=null)", "x.chiusa&&x.chiusa.slice(0,4)===y&&(MN._stoM||[]).includes(x.chiusa.slice(5,7))&&(cpOk(x)||x.oreM!=null)")
+
+    # scheda impianto: anno in corso e precedente, gli altri su richiesta
+    rep("async function impPage(id){const i=I(id),R=isR();const ys=[...new Set([...(M.anni||[]),tdy().slice(0,4)])];",
+        "async function impPage(id){const i=I(id),R=isR(),y1=String(+tdy().slice(0,4)-1),yOld=(M.anni||[]).some(y=>y<y1)&&!MN.impAll;const ys=[...new Set([...(M.anni||[]),tdy().slice(0,4)])].filter(y=>MN.impAll||y>=y1);")
+    rep("<h3>Fatte</h3>", "<h3>Fatte</h3>${yOld?`<button class=\"btn sm\" style=\"margin-bottom:6px\" onclick=\"MNX.impAll()\">Carica anche gli anni prima del ${y1}</button>`:''}")
+    rep(" pg(k,p){MN._pg=MN._pg||{};MN._pg[k]=p;draw()},", " pg(k,p){MN._pg=MN._pg||{};MN._pg[k]=p;draw()},\n impAll(){MN.impAll=1;draw()},")
+    # Pareto: senza date gli ultimi 2 anni
+    rep("async function vPar(){const ys=[...new Set([...(M.anni||[]),tdy().slice(0,4)])];await Promise.all(ys.map(storico));\n const F=MN.pzS||(MN.pzS={da:'',a:'',met:'n'});",
+        "async function vPar(){const F=MN.pzS||(MN.pzS={da:'',a:'',met:'n'}),y1=String(+tdy().slice(0,4)-1),ys=[...new Set([...(M.anni||[]),tdy().slice(0,4)])].filter(y=>(F.da?y>=F.da.slice(0,4):y>=y1)&&(!F.a||y<=F.a.slice(0,4)));await Promise.all(ys.map(storico));")
+    rep("""onchange="MNX.pzS('a',this.value)"></label>""", """onchange="MNX.pzS('a',this.value)"></label>${F.da?'':`<span class="muted" style="font-size:12px;align-self:end">Senza «Dal»: dal 1/1/${y1}</span>`}""")
 
     # versione Beta: produzione + ".N" (fa comparire «aggiornamento disponibile» sulla Beta)
     v = re.search(r"const VERSIONE='([^']+)'", s).group(1)

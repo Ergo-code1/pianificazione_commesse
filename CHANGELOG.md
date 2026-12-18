@@ -1,6 +1,10 @@
 # Changelog
 
-## 3.6.22.2 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+## 3.6.22.3 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+- Procedure assegnate agli impianti più leggere: non vengono più salvati i campi vuoti o al valore normale (nessun componente, nessun manutentore, nessuna esecuzione, nessun evento, procedura del tipo). Le assegnazioni esistenti vengono alleggerite da sole al primo salvataggio; il funzionamento non cambia.
+- Storico interventi: scarica solo i mesi che servono. Senza date si vedono gli ultimi 3 mesi dell'anno scelto (scritto nel conteggio); con «Dal / Al» i mesi del periodo. Anche i cambi produzione seguono lo stesso periodo.
+- Scheda impianto: lo storico dell'anno in corso e del precedente; pulsante «Carica anche gli anni prima del …» per gli altri.
+- Pareto non programmati: senza «Dal» usa dal 1° gennaio dell'anno precedente (scritto accanto alle date).
 - Attività assegnate › «Spazio dati» (responsabile manutenzione e amministratore): peso di ogni documento (manutenzione, procedure, dati di Ergo Plan, storico dell'anno mese per mese) e delle sue parti, con barra verde/arancione/rossa rispetto al limite di 1 MB.
 - Dati di Ergo Plan (commesse, persone, calendario): avviso quando si avvicinano al limite di 1 MB, come già per la manutenzione.
 - Attività chiuse delle persone: nei dati della manutenzione restano gli ultimi 60 giorni (le precedenti sono nello storico, dove c'erano già); nella scheda «Attività chiuse» elenco a pagine e pulsante «📜 Apri lo storico» filtrato sulla persona.
