@@ -5,8 +5,9 @@
 import re
 PROVE = ['Cambi produzione chiusi salvati anche nello storico (manutStorico/cpAAAA): restano anche se il piano viene sovrascritto o la riga eliminata',
          '«Sovrascrivi tutto» non cancella più i cambi chiusi',
-         'Storico interventi: cambi chiusi nell\'elenco insieme agli interventi (filtri, ricerca, Excel); Storico produzione legge anche lo storico']
-BETA_N = 1
+         'Storico interventi: cambi chiusi nell\'elenco insieme agli interventi (filtri, ricerca, Excel); Storico produzione legge anche lo storico',
+         'Storico interventi raggruppato: preventive, straordinarie, segnalazioni, cambi produzione; filtro «Tipo»; al massimo 50 per gruppo con avviso di usare i filtri']
+BETA_N = 2
 
 def applica(s, m):
     def rep(a, b, n=1):
@@ -32,7 +33,14 @@ async function cpArchAll(){if(MN._cpA||!MN.ready||(MN._cpE&&Date.now()-MN._cpE<3
 async function cpMix(anni){await Promise.all(anni.map(k=>storico('cp'+k)));const L=new Map();anni.forEach(k=>(H['cp'+k]||[]).forEach(c=>L.set(c.id,c)));(M.cp||[]).filter(cpCh).forEach(x=>L.set(x.id,x));return [...L.values()]}
 const cpLive=x=>(M.cp||[]).some(z=>z.id===x.id);
 async function stoCP(y){const f=MN.f,L=(await cpMix([y])).filter(x=>x.chiusa&&x.chiusa.slice(0,4)===y&&(cpOk(x)||x.oreM!=null)&&(isR()||sameP(x.chDa,me()))&&!f.proc&&(!f.imp||cpImps(x).some(i=>i.id===f.imp))&&(!f.man||x.chDa===f.man)&&(!f.da||x.chiusa>=f.da)&&(!f.a||x.chiusa<=f.a)&&qm('linea '+cpR(x.ris),x.prod,x.note,x.noteM,x.chDa,x.mano&&x.mano.cod));MN._stoC=L;return L}
-function stoMix(A,C,f){return [...A.map(a=>[a.chiusa,f(a)]),...C.map(x=>[x.chiusa,item('var(--ok)',cpLbl(x),`<span><b>${fd(x.chiusa)}</b></span><span>${e_(x.chDa||x.per||'')}</span><span>cambio produzione</span>${x.oreM?`<span>${hOre(x.oreM)}</span>`:''}${x.noteM?`<span>📝 ${e_(x.noteM)}</span>`:''}${cpSub(x)}`,cpLive(x)&&cpEdOk(x)?`<button class="btn sm" onclick="MNX.cpFin('${x.id}','man',1)">Modifica</button>`:'')])].sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0).map(z=>z[1])}
+// storico raggruppato: preventive, straordinarie, segnalazioni, cambi produzione (al massimo 50 per gruppo)
+const STO_G=[['prev','🔧 Preventive'],['str','⚡ Straordinarie e non programmate'],['seg','📝 Segnalazioni'],['cp','🏭 Cambi produzione']],STO_MAX=50;
+const stoK=a=>a.seg?'seg':a.np?(a.caus===NPC[0]&&a.ass?'prev':'str'):(a._free||a.free||!a.proc)?'str':'prev';
+function stoGrp(A,C,f){const t=MN.f.tipo||'',G={prev:[],str:[],seg:[],cp:C.slice().sort((a,b)=>a.chiusa<b.chiusa?1:a.chiusa>b.chiusa?-1:0)};A.forEach(a=>G[stoK(a)].push(a));if(t)Object.keys(G).forEach(k=>{if(k!==t)G[k]=[]});
+ MN._sto=[...G.prev,...G.str,...G.seg];MN._stoC=G.cp;MN._sg=MN._sg||{};
+ const rowC=x=>item('var(--ok)',cpLbl(x),`<span><b>${fd(x.chiusa)}</b></span><span>${e_(x.chDa||x.per||'')}</span>${x.oreM?`<span>${hOre(x.oreM)}</span>`:''}${x.noteM?`<span>📝 ${e_(x.noteM)}</span>`:''}${cpSub(x)}`,cpLive(x)&&cpEdOk(x)?`<button class="btn sm" onclick="MNX.cpFin('${x.id}','man',1)">Modifica</button>`:'');
+ const h=STO_G.filter(([k])=>G[k].length).map(([k,l])=>{const L=G[k],n=L.length;return `<details class="mn-grp" ${MN._sg[k]===0?'':'open'} ontoggle="MN._sg['${k}']=this.open?1:0" style="margin-bottom:10px"><summary class="mn-gh"><h3>${l} <span class="mn-n">${n}</span></h3></summary>${list(L.slice(0,STO_MAX).map(k==='cp'?rowC:f),'')}${n>STO_MAX?`<div class="mn-info">Sono mostrate le ${STO_MAX} più recenti su ${n}. Per vedere le altre usa i filtri: tipo, impianto, persona, date o ricerca.</div>`:''}</details>`}).join('');
+ return h||list([],'Nessun intervento con questi filtri.')}
 async function vPSto(){const cy=tdy().slice(0,4),L=(await cpMix([cy,String(+cy-1)])).filter(x=>!x.avR&&x.mch)""")
     rep("""canCP()||sameP(x.mon,me())?`<button class="btn sm" onclick="MNX.cpMonRiapri('${x.id}')">Riapri</button>`:''""",
         """cpLive(x)&&(canCP()||sameP(x.mon,me()))?`<button class="btn sm" onclick="MNX.cpMonRiapri('${x.id}')">Riapri</button>`:''""")
@@ -64,7 +72,9 @@ async function vPSto(){const cy=tdy().slice(0,4),L=(await cpMix([cy,String(+cy-1
     if m2 == m:
         raise SystemExit('beta_prova: riquadro «Cambi produzione chiusi» non trovato')
     m = m2
-    rep(" list(list_.map(a=>{const ok=a.ok.filter(Boolean).length;", " list(stoMix(list_,C_,a=>{const ok=a.ok.filter(Boolean).length;")
+    rep(" list(list_.map(a=>{const ok=a.ok.filter(Boolean).length;", " stoGrp(list_,C_,a=>{const ok=a.ok.filter(Boolean).length;")
+    rep("Elimina</button>`:''}`)}),'Nessun intervento con questi filtri.')}", "Elimina</button>`:''}`)})}")
+    rep("</select></label>`+fImp()+(isR()?fMan('Eseguita da',false):'')", "</select></label><label class=\"mn-fs\">Tipo<select onchange=\"MNX.f('tipo',this.value)\"><option value=\"\">Tutti</option>${STO_G.map(([k,l])=>`<option value=\"${k}\" ${MN.f.tipo===k?'selected':''}>${l}</option>`).join('')}</select></label>`+fImp()+(isR()?fMan('Eseguita da',false):'')")
     rep("""'Passi confermati':a.ok.filter(Boolean).length+'/'+a.ok.length,Foto:a.foto.flat().length,Note:a.xls?'':a.note}));""",
         """'Passi confermati':a.ok.filter(Boolean).length+'/'+a.ok.length,Foto:a.foto.flat().length,Note:a.xls?'':a.note})).concat((MN._stoC||[]).map(x=>({Data:fd(x.chiusa),Impianto:'Linea '+cpR(x.ris),Cliente:'',Componente:x.mano?'mano '+x.mano.cod:'',Procedura:x.avR?'Avviamento':'Cambio produzione',Descrizione:x.prod||'','Eseguita da':x.chDa||x.per||'','Passi confermati':'',Foto:'',Note:[x.noteM,x.note].filter(Boolean).join(' · ')}))).sort((a,b)=>{const d=v=>String(v||'').split('/').reverse().join('');return d(b.Data).localeCompare(d(a.Data))});""")
 
