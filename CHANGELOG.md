@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.24.1 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+- L'amministratore può eliminare qualsiasi segnalazione: di manutenzione (anche archiviate o fatte da altri), della produzione e quelle ricevute dagli altri reparti (pulsante ✕). Prima di eliminare compare una conferma (con avviso se è archiviata o collegata a un altro reparto); l'eliminazione resta nel registro attività. Anche responsabile e autore ora hanno la conferma prima di eliminare.
+
 ## 3.6.24 — 2026-12-18
 - Spazio dati: mostra anche il documento dell'anno dello storico non ancora diviso per mese (interventi e cambi produzione), nasconde i mesi vuoti e aggiunge il riepilogo dei cambi produzione (nel piano, chiusi, già nello storico, in attesa del montastampi, chiusi da più di 15 giorni, da togliere alla prossima pulizia) con l'eventuale ultimo errore di salvataggio nello storico.
 
