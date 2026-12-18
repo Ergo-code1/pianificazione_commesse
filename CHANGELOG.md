@@ -1,6 +1,7 @@
 # Changelog
 
-## 3.6.24.1 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+## 3.6.25 — 2026-12-18
+Pubblicata in Ergo Plan la modifica provata sulla Beta (3.6.24.1):
 - L'amministratore può eliminare qualsiasi segnalazione: di manutenzione (anche archiviate o fatte da altri), della produzione e quelle ricevute dagli altri reparti (pulsante ✕). Prima di eliminare compare una conferma (con avviso se è archiviata o collegata a un altro reparto); l'eliminazione resta nel registro attività. Anche responsabile e autore ora hanno la conferma prima di eliminare.
 
 ## 3.6.24 — 2026-12-18
