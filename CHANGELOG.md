@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.22.1 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+- Manutenzione › Cambi produzione, schede «Chiuse» e «Tutte»: casella di ricerca (linea, prodotto, persone, EOAT, note, data); le chiuse sono in ordine dalla più recente (in «Tutte» prima le aperte nell'ordine del piano); oltre 100 righe la tabella è divisa in pagine da 50 («« ‹ Pagina x di y › »»). «Aperte» invariata.
+
 ## 3.6.22 — 2026-12-18
 - Ergo Plan salva lo storico come Ergo Plan Beta: un documento per mese (manutStorico/{anno}_MM) invece di uno per anno, così nessun documento arriva al limite di 1 MB. Lo storico di un anno già salvato viene spostato nei documenti dei mesi al primo salvataggio di quell'anno (il documento dell'anno resta vuoto, segnato «spostato»); la lettura unisce sempre anno e mesi, quindi nulla va perso anche durante lo spostamento. Vale anche per l'archivio dei cambi produzione chiusi.
 - Controlli di dimensione (importazioni, archivio cambi) fatti mese per mese.
