@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.20.1 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+- Cambi produzione chiusi (dal manutentore o dal montastampi) salvati anche nello storico, un archivio per anno: restano anche se il piano viene sovrascritto o la riga eliminata. Modifiche e riaperture aggiornano l'archivio; i cambi già chiusi vengono archiviati alla prima apertura.
+- Carica Excel › «Sovrascrivi tutto»: non cancella più i cambi chiusi.
+- Storico interventi: i cambi produzione chiusi sono nell'elenco insieme agli interventi, in ordine di data (filtri impianto, eseguita da, date e ricerca), e nell'esportazione Excel. Tolto il riquadro a parte «Cambi produzione chiusi».
+- Storico produzione: legge anche l'archivio (anno in corso e precedente).
+
 ## 3.6.20 — 2026-12-18
 Pubblicate in Ergo Plan le modifiche provate sulla Beta (3.6.19.1):
 - Scheda impianto: pulsante «▶ Esegui ora» sulle procedure in «Da fare» e «Pianificate». Il manutentore che esegue una preventiva in anticipo la prende in carico per oggi e compila subito la scheda (passi, foto, ricambi, note); funziona anche se è pianificata a un'altra persona o in un'altra data (finché nessuno ha confermato passi). Completandola, la prossima scadenza è calcolata dalla data di esecuzione.
