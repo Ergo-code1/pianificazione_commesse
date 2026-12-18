@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.24 — 2026-12-18
+- Spazio dati: mostra anche il documento dell'anno dello storico non ancora diviso per mese (interventi e cambi produzione), nasconde i mesi vuoti e aggiunge il riepilogo dei cambi produzione (nel piano, chiusi, già nello storico, in attesa del montastampi, chiusi da più di 15 giorni, da togliere alla prossima pulizia) con l'eventuale ultimo errore di salvataggio nello storico.
+
 ## 3.6.23 — 2026-12-18
 Pubblicate in Ergo Plan le modifiche provate sulla Beta (3.6.22.1–3.6.22.3):
 - Procedure assegnate agli impianti più leggere: non vengono più salvati i campi vuoti o al valore normale (nessun componente, nessun manutentore, nessuna esecuzione, nessun evento, procedura del tipo). Le assegnazioni esistenti vengono alleggerite da sole al primo salvataggio; il funzionamento non cambia.
