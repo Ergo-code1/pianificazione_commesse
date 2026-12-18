@@ -573,13 +573,20 @@ async function cpArchAll(){if(MN._cpA||!MN.ready||(MN._cpE&&Date.now()-MN._cpE<3
 async function cpMix(anni){await Promise.all(anni.map(k=>storico('cp'+k)));const L=new Map();anni.forEach(k=>(H['cp'+k]||[]).forEach(c=>L.set(c.id,c)));(M.cp||[]).filter(cpCh).forEach(x=>L.set(x.id,x));return [...L.values()]}
 const cpLive=x=>(M.cp||[]).some(z=>z.id===x.id);
 async function stoCP(y){const f=MN.f,L=(await cpMix([y])).filter(x=>x.chiusa&&x.chiusa.slice(0,4)===y&&(cpOk(x)||x.oreM!=null)&&(isR()||sameP(x.chDa,me()))&&!f.proc&&(!f.imp||cpImps(x).some(i=>i.id===f.imp))&&(!f.man||x.chDa===f.man)&&(!f.da||x.chiusa>=f.da)&&(!f.a||x.chiusa<=f.a)&&qm('linea '+cpR(x.ris),x.prod,x.note,x.noteM,x.chDa,x.mano&&x.mano.cod));MN._stoC=L;return L}
-// storico raggruppato: preventive, straordinarie, segnalazioni, cambi produzione (al massimo 50 per gruppo)
-const STO_G=[['prev','🔧 Preventive'],['str','⚡ Straordinarie e non programmate'],['seg','📝 Segnalazioni'],['cp','🏭 Cambi produzione']],STO_MAX=50;
+// storico raggruppato: preventive, straordinarie, segnalazioni, cambi produzione (tendine chiuse)
+// senza filtri: le 50 più recenti; con i filtri: tutte fino a 100, oltre si divide in pagine da 50
+const STO_G=[['prev','🔧 Preventive'],['str','⚡ Straordinarie e non programmate'],['seg','📝 Segnalazioni'],['cp','🏭 Cambi produzione']],STO_MAX=50,STO_TUTTE=100,STO_PG=50;
 const stoK=a=>a.seg?'seg':a.np?(a.caus===NPC[0]&&a.ass?'prev':'str'):(a._free||a.free||!a.proc)?'str':'prev';
 function stoGrp(A,C,f){const t=MN.f.tipo||'',G={prev:[],str:[],seg:[],cp:C.slice().sort((a,b)=>a.chiusa<b.chiusa?1:a.chiusa>b.chiusa?-1:0)};A.forEach(a=>G[stoK(a)].push(a));if(t)Object.keys(G).forEach(k=>{if(k!==t)G[k]=[]});
- MN._sto=[...G.prev,...G.str,...G.seg];MN._stoC=G.cp;MN._sg=MN._sg||{};
+ MN._sto=[...G.prev,...G.str,...G.seg];MN._stoC=G.cp;MN._sg=MN._sg||{};const sig=MN.anno+'|'+JSON.stringify(MN.f);if(MN._spS!==sig){MN._spS=sig;MN._sp={}}const F=anyF();
  const rowC=x=>item('var(--ok)',cpLbl(x),`<span><b>${fd(x.chiusa)}</b></span><span>${e_(x.chDa||x.per||'')}</span>${x.oreM?`<span>${hOre(x.oreM)}</span>`:''}${x.noteM?`<span>📝 ${e_(x.noteM)}</span>`:''}${cpSub(x)}`,cpLive(x)&&cpEdOk(x)?`<button class="btn sm" onclick="MNX.cpFin('${x.id}','man',1)">Modifica</button>`:'');
- const h=STO_G.filter(([k])=>G[k].length).map(([k,l])=>{const L=G[k],n=L.length;return `<details class="mn-grp" ${MN._sg[k]===0?'':'open'} ontoggle="MN._sg['${k}']=this.open?1:0" style="margin-bottom:10px"><summary class="mn-gh"><h3>${l} <span class="mn-n">${n}</span></h3></summary>${list(L.slice(0,STO_MAX).map(k==='cp'?rowC:f),'')}${n>STO_MAX?`<div class="mn-info">Sono mostrate le ${STO_MAX} più recenti su ${n}. Per vedere le altre usa i filtri: tipo, impianto, persona, date o ricerca.</div>`:''}</details>`}).join('');
+ const h=STO_G.filter(([k])=>G[k].length).map(([k,l])=>{const L=G[k],n=L.length,op=MN._sg[k]===1||(!!t&&MN._sg[k]!==0);if(op)MN._sg[k]=1;let body='';
+  if(op){let R=L,info='',nav='';
+   if(!F){if(n>STO_MAX){R=L.slice(0,STO_MAX);info=`<div class="mn-info">Sono mostrate le ${STO_MAX} più recenti su ${n}. Per vedere le altre usa i filtri: tipo, impianto, persona, date o ricerca.</div>`}}
+   else if(n>STO_TUTTE){const np=Math.ceil(n/STO_PG),pg=Math.min(MN._sp[k]||0,np-1);R=L.slice(pg*STO_PG,pg*STO_PG+STO_PG);
+    nav=`<div class="row" style="justify-content:center;gap:8px;margin:8px 0"><button class="btn sm" ${pg?'':'disabled'} onclick="MNX.stoPg('${k}',0)" aria-label="Prima pagina">«</button><button class="btn sm" ${pg?'':'disabled'} onclick="MNX.stoPg('${k}',${pg-1})" aria-label="Pagina precedente">‹</button><span class="muted" style="font-size:13px">Pagina ${pg+1} di ${np} · ${pg*STO_PG+1}–${Math.min(n,pg*STO_PG+STO_PG)} di ${n}</span><button class="btn sm" ${pg<np-1?'':'disabled'} onclick="MNX.stoPg('${k}',${pg+1})" aria-label="Pagina successiva">›</button><button class="btn sm" ${pg<np-1?'':'disabled'} onclick="MNX.stoPg('${k}',${np-1})" aria-label="Ultima pagina">»</button></div>`}
+   body=nav+list(R.map(k==='cp'?rowC:f),'')+info+(nav&&R.length>10?nav:'')}
+  return `<details class="mn-grp" ${op?'open':''} ontoggle="MNX.stoTog('${k}',this.open)" style="margin-bottom:10px"><summary class="mn-gh"><h3>${l} <span class="mn-n">${n}</span></h3></summary>${body}</details>`}).join('');
  return h||list([],'Nessun intervento con questi filtri.')}
 async function vPSto(){const cy=tdy().slice(0,4),L=(await cpMix([cy,String(+cy-1)])).filter(x=>!x.avR&&x.mch).sort((a,b)=>b.mch.localeCompare(a.mch));
  return list(L.slice(0,300).map(x=>item('var(--ok)',cpLbl(x),`<span><b>${fd(x.mch)}</b></span><span>montastampi: ${e_(x.mchDa||x.mon||'—')}</span>${cpSub(x)}`,cpLive(x)&&(canCP()||sameP(x.mon,me()))?`<button class="btn sm" onclick="MNX.cpMonRiapri('${x.id}')">Riapri</button>`:'')),'Nessun cambio chiuso.')}
@@ -1791,6 +1798,8 @@ window.MNX={betaMenu(){if(!isR())return mt('Solo il responsabile manutenzione');
   const b=await (await fetch(d.data)).blob(),u=URL.createObjectURL(b);
   ovl(`<h2>${e_(d.name)}</h2><iframe class="mn-doc" src="${u}" title="${e_(d.name)}"></iframe><div class="row" style="justify-content:flex-end"><a class="btn" href="${u}" target="_blank" rel="noopener">Apri a schermo intero</a><button class="btn" onclick="MNX.close()">Chiudi</button></div>`)},
  esegui(id){MN.ex=id;drawEx()},
+ stoPg(k,p){MN._sp=MN._sp||{};MN._sp[k]=p;draw()},
+ stoTog(k,o){MN._sg=MN._sg||{};const v=o?1:0;if(MN._sg[k]===v)return;MN._sg[k]=v;if(o)draw()},
  antic(sid){const s=M.ass.find(x=>x.id===sid);if(!s)return;if(!canAnt())return mt('Solo i manutentori possono eseguire le manutenzioni');const p=P(s.proc),t=tdy(),a0=planned(s),r0=pend(s);
   if(a0&&a0.man&&!sameP(a0.man,me())&&a0.ok.some(Boolean))return mt('Già iniziata da '+a0.man);
   if(!confirm('Eseguire ora '+p.cod+' · '+p.desc+(CMP(s)?' ('+CMP(s)+')':'')+'?\n\n'+(a0?'È pianificata il '+fd(a0.due)+(a0.man?' a '+a0.man:'')+'.':s.next?'Prossima scadenza: '+fd(s.next)+'.':'Mai eseguita.')+'\nLa prendi in carico tu per oggi e si apre la scheda da compilare.'+(p.tipo!=='evento'?'\nCompletandola, la prossima scadenza viene calcolata dalla data di esecuzione.':'')))return;

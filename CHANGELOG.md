@@ -1,7 +1,7 @@
 # Changelog
 
-## 3.6.20.2 — 2026-12-18 (solo Ergo Plan Beta, in prova)
-- Storico interventi raggruppato in «Preventive», «Straordinarie e non programmate», «Segnalazioni» e «Cambi produzione» (gruppi apribili e chiudibili), con nuovo filtro «Tipo». Per ogni gruppo si vedono le 50 più recenti; se sono di più un avviso indica di usare i filtri. L'esportazione Excel comprende tutte quelle filtrate.
+## 3.6.20.3 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+- Storico interventi raggruppato in «Preventive», «Straordinarie e non programmate», «Segnalazioni» e «Cambi produzione», con nuovo filtro «Tipo». Le tendine sono chiuse e mostrano solo il numero; il contenuto viene caricato quando si apre la tendina. Senza filtri si vedono le 50 più recenti, con l'avviso di usare i filtri per le altre; con i filtri si vedono tutte fino a 100 e, oltre, sono divise in pagine da 50 («« ‹ Pagina x di y › »»). L'esportazione Excel comprende tutte quelle filtrate.
 - Cambi produzione chiusi (dal manutentore o dal montastampi) salvati anche nello storico, un archivio per anno: restano anche se il piano viene sovrascritto o la riga eliminata. Modifiche e riaperture aggiornano l'archivio; i cambi già chiusi vengono archiviati alla prima apertura.
 - Carica Excel › «Sovrascrivi tutto»: non cancella più i cambi chiusi.
 - Storico interventi: i cambi produzione chiusi sono nell'elenco insieme agli interventi, in ordine di data (filtri impianto, eseguita da, date e ricerca), e nell'esportazione Excel. Tolto il riquadro a parte «Cambi produzione chiusi».
