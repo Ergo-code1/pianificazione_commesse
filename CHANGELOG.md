@@ -1,6 +1,11 @@
 # Changelog
 
-## 3.6.22.1 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+## 3.6.22.2 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+- Attività assegnate › «Spazio dati» (responsabile manutenzione e amministratore): peso di ogni documento (manutenzione, procedure, dati di Ergo Plan, storico dell'anno mese per mese) e delle sue parti, con barra verde/arancione/rossa rispetto al limite di 1 MB.
+- Dati di Ergo Plan (commesse, persone, calendario): avviso quando si avvicinano al limite di 1 MB, come già per la manutenzione.
+- Attività chiuse delle persone: nei dati della manutenzione restano gli ultimi 60 giorni (le precedenti sono nello storico, dove c'erano già); nella scheda «Attività chiuse» elenco a pagine e pulsante «📜 Apri lo storico» filtrato sulla persona.
+- Cambi produzione chiusi: nel piano restano gli ultimi 15 giorni; quelli più vecchi vengono tolti solo dopo essere stati archiviati e solo se chiusi da manutentore e montastampi (e senza avviamento aperto). Lo stato delle EOAT resta. Cambi produzione › Chiuse/Tutte, calendario della produzione e pagina EOAT leggono anche l'archivio (righe archiviate in sola lettura).
+- Elenchi a pagine (fino a 100 righe tutte, oltre pagine da 50): segnalazioni (anche archiviate), segnalazioni della produzione, segnalazioni dagli altri reparti, registro attività (prima mostrava solo 300 righe), storico produzione (prima solo 300).
 - Manutenzione › Cambi produzione, schede «Chiuse» e «Tutte»: casella di ricerca (linea, prodotto, persone, EOAT, note, data); le chiuse sono in ordine dalla più recente (in «Tutte» prima le aperte nell'ordine del piano); oltre 100 righe la tabella è divisa in pagine da 50 («« ‹ Pagina x di y › »»). «Aperte» invariata.
 
 ## 3.6.22 — 2026-12-18
