@@ -1,6 +1,7 @@
 # Changelog
 
-## 3.6.19.1 — 2026-12-18 (solo Ergo Plan Beta, in prova)
+## 3.6.20 — 2026-12-18
+Pubblicate in Ergo Plan le modifiche provate sulla Beta (3.6.19.1):
 - Scheda impianto: pulsante «▶ Esegui ora» sulle procedure in «Da fare» e «Pianificate». Il manutentore che esegue una preventiva in anticipo la prende in carico per oggi e compila subito la scheda (passi, foto, ricambi, note); funziona anche se è pianificata a un'altra persona o in un'altra data (finché nessuno ha confermato passi). Completandola, la prossima scadenza è calcolata dalla data di esecuzione.
 - Nella scheda dell'attività compare «▶ in anticipo (scadenza …)» e il pulsante «Annulla presa in carico» finché nessun passo è confermato: la manutenzione torna com'era. Se viene lasciata senza passi confermati, il giorno dopo torna com'era da sola (non finisce in «Da ripianificare»).
 
